@@ -479,6 +479,7 @@ public final class Dom {
             int nthChild = -1;      // 1-based, -1 = no constraint
             int nthOfType = -1;     // 1-based, index among same-tag siblings
             int nthLast = -1;
+            boolean nthLastOfType;  // true for :nth-last-of-type (same-tag siblings)
             boolean firstChild;
             String notClass;
             boolean childCombinator; // true => must be direct child of previous step
@@ -631,10 +632,9 @@ public final class Dom {
                                 } catch (Exception ignored) {
                                 }
                             } else if ("nth-last-of-type".equals(p)) {
-                                // same counter as :nth-last-child here: it counts trailing
-                                // siblings, which is what the picker compares against
                                 try {
                                     step.nthLast = Integer.parseInt(arg.trim());
+                                    step.nthLastOfType = true;
                                 } catch (Exception ignored) {
                                 }
                             } else if ("nth-last-child".equals(p)) {
@@ -819,7 +819,25 @@ public final class Dom {
             }
             if (s.nthLast > 0) {
                 Element p = e.parent;
-                if (p == null || p.children.size() - p.children.indexOf(e) != s.nthLast) {
+                if (p == null) {
+                    return false;
+                }
+                if (s.nthLastOfType && s.tag != null) {
+                    // count trailing same-tag siblings, like the css pseudo-class does
+                    int seen = 0;
+                    for (int i = p.children.size() - 1; i >= 0; i--) {
+                        Element sib = p.children.get(i);
+                        if (sib.tag.equals(e.tag)) {
+                            seen++;
+                            if (sib == e) {
+                                break;
+                            }
+                        }
+                    }
+                    if (seen != s.nthLast) {
+                        return false;
+                    }
+                } else if (p.children.size() - p.children.indexOf(e) != s.nthLast) {
                     return false;
                 }
             }
