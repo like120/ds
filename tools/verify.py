@@ -255,6 +255,30 @@ def check_self_recursion():
                     break
 
 
+def check_pseudo_scanners():
+    """pseudo-class scanners must accept '-' inside a token.
+
+    A scanner that only consumes letters silently drops ":nth-of-type" (or parks forever on
+    the hyphen). Both failures are invisible until a picked sample resolves to the wrong
+    element, so they fail the build instead.
+    """
+    import re
+    for f in java_files():
+        txt = open(f, encoding="utf-8").read()
+        if "pseudo" not in txt:
+            continue
+        for m in re.finditer(r'pseudo\.append\(', txt):
+            head = txt[max(0, m.start() - 400):m.start()]
+            loop = head.rfind("while (")
+            if loop < 0:
+                continue
+            cond = head[loop:].split("{")[0]
+            if "'-'" not in cond and '"' not in cond:
+                line = txt[:m.start()].count("\n") + 1
+                warn("%s:%d: pseudo-class scanner accepts letters only; hyphenated names "
+                     "(:nth-of-type) will be dropped" % (os.path.basename(f), line))
+
+
 def check_observer_lifecycle():
     for f in java_files():
         txt = open(f, encoding="utf-8").read()
@@ -268,6 +292,7 @@ def check_observer_lifecycle():
 def main():
     check_parse()
     check_observer_lifecycle()
+    check_pseudo_scanners()
     check_self_recursion()
     check_foreground_service_permissions()
     check_layout_hygiene()
