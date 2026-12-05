@@ -14,8 +14,7 @@ import java.util.List;
  * extraction and the row projection used by every crawl report.
  *
  * <p>These classes have no Android dependency on purpose, so the exact behaviour the UI relies
- * on is testable with a plain JVM (see {@code tools/jvm_test.py} for the offline runner used
- * when gradle cannot resolve dependencies).</p>
+ * on is testable on a plain JVM: {@code ./gradlew :app:testDebugUnitTest}.</p>
  */
 public class EngineContractTest {
 
