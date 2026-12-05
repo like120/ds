@@ -279,6 +279,27 @@ def check_pseudo_scanners():
                      "(:nth-of-type) will be dropped" % (os.path.basename(f), line))
 
 
+def check_page_agent_listeners():
+    """every long-lived listener the page agent installs must be removable.
+
+    A leaked handler keeps firing after the picker closes (and after the page is reused for
+    the next pick), which shows up as duplicated picks and dead highlighting.
+    """
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                        "cn/app/src/main/assets/web/agent.js")
+    if not os.path.exists(path):
+        return
+    txt = open(path, encoding="utf-8").read()
+    for m in re.finditer(r"(window|document)\.addEventListener\('(\w+)',\s*([\w.]+)", txt):
+        target, event, handler = m.group(1), m.group(2), m.group(3)
+        if handler in ("function",):
+            warn("agent.js: anonymous %s listener on %s can never be removed"
+                 % (event, target))
+            continue
+        if "removeEventListener('%s'" % event not in txt:
+            warn("agent.js: %s listener on %s is never removed" % (event, target))
+
+
 def check_observer_lifecycle():
     for f in java_files():
         txt = open(f, encoding="utf-8").read()
@@ -292,6 +313,7 @@ def check_observer_lifecycle():
 def main():
     check_parse()
     check_observer_lifecycle()
+    check_page_agent_listeners()
     check_pseudo_scanners()
     check_self_recursion()
     check_foreground_service_permissions()

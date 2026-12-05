@@ -83,6 +83,15 @@
     return ':nth-of-type(' + idx + ')';
   }
 
+  // a comma list can never describe one element; keep the first part if a selector that
+  // came from elsewhere is passed in
+  function singlePath(sel) {
+    var parts = splitList(sel);
+    return parts.length ? parts[0] : '';
+  }
+
+  SD.singlePath = singlePath;
+
   SD.cssPath = function (el, maxDepth) {
     maxDepth = maxDepth || 4;
     if (!el || el.nodeType !== 1) return 'body';
@@ -230,6 +239,7 @@
   /* ------------------------------------------------------------------ picker */
   var pickHandler = null;
   var moveHandler = null;
+  var scrollHandler = null;
 
   SD.startPick = function () {
     if (SD.pickMode) return;
@@ -258,10 +268,11 @@
     };
     document.addEventListener('mousemove', moveHandler, true);
     document.addEventListener('click', pickHandler, true);
-    window.addEventListener('scroll', function () {
-      SD.label && (SD.label.style.display = 'none');
-      SD.highlight && (SD.highlight.style.display = 'none');
-    }, true);
+    scrollHandler = function () {
+      if (SD.label) SD.label.style.display = 'none';
+      if (SD.highlight) SD.highlight.style.display = 'none';
+    };
+    window.addEventListener('scroll', scrollHandler, true);
     SD.notify({ type: 'pick-start' });
   };
 
@@ -272,7 +283,9 @@
     document.documentElement.classList.remove('__sdeck-pick');
     if (moveHandler) document.removeEventListener('mousemove', moveHandler, true);
     if (pickHandler) document.removeEventListener('click', pickHandler, true);
-    moveHandler = pickHandler = null;
+    // the scroll handler used to be anonymous, so every pick leaked one on window
+    if (scrollHandler) window.removeEventListener('scroll', scrollHandler, true);
+    moveHandler = pickHandler = scrollHandler = null;
     paintHighlight(null);
   };
 
