@@ -139,6 +139,37 @@ def check_resources():
                         % (t, name[1], os.path.relpath(f, ROOT)))
 
 
+def check_java_resource_refs():
+    """R.type.name used from java (setText(R.string.x), getDrawable(R.drawable.y), ...)."""
+    values = {"color": set(), "string": set(), "style": set(), "dimen": set(), "attr": set(),
+              "integer": set(), "bool": set(), "array": set()}
+    for f in glob.glob(os.path.join(SRC, "res", "values*", "*.xml")):
+        for e in ET.parse(f).getroot():
+            if e.get("name") and e.tag not in ("item", "declare-styleable"):
+                values.setdefault(e.tag, set()).add(e.get("name"))
+    files = {}
+    for d in glob.glob(os.path.join(SRC, "res", "*")):
+        t = os.path.basename(d).split("-")[0]
+        for p in glob.glob(os.path.join(d, "*")):
+            files.setdefault(t, set()).add(os.path.basename(p).rsplit(".", 1)[0])
+    # @+id declares ids, they are not file names
+    ids = set()
+    for d in glob.glob(os.path.join(SRC, "res", "*")):
+        for p in glob.glob(os.path.join(d, "*.xml")):
+            ids.update(re.findall(r'@\+id/(\w+)', open(p, encoding="utf-8").read()))
+    files["id"] = ids
+    for f in java_files():
+        txt = open(f, encoding="utf-8").read()
+        for m in re.finditer(r'R\.(color|string|style|dimen|drawable|layout|menu|navigation|'
+                             r'anim|xml|id|mipmap|integer|bool|array)\.(\w+)', txt):
+            t, name = m.group(1), m.group(2)
+            pool = values.get(t) or files.get(t) or set()
+            if name not in pool:
+                line = txt[:m.start()].count("\n") + 1
+                err("%s:%d: R.%s.%s does not exist"
+                    % (os.path.relpath(f, ROOT), line, t, name))
+
+
 def check_xml_wellformed():
     for f in glob.glob(os.path.join(SRC, "res", "**", "*.xml"), recursive=True) + \
             [os.path.join(SRC, "AndroidManifest.xml")]:
@@ -352,30 +383,6 @@ def _included_children(layout_ids):
     return out
 
 
-def check_resources():
-    """every @type/name must exist, in xml, java and the manifest."""
-    defined = _defined_resources()
-    pattern = re.compile(r'@(?:\+)?(color|dimen|string|drawable|mipmap|style|id|layout|menu|'
-                         r'navigation|anim|xml|array|integer|bool|attr|plurals|fraction|'
-                         r'android:color|android:drawable|android:dimen|android:integer)'
-                         r'/([\w.]+)')
-    targets = glob.glob(os.path.join(SRC, "res", "**", "*.xml"), recursive=True)
-    targets.append(os.path.join(SRC, "AndroidManifest.xml"))
-    targets += [f for f in java_files() if os.sep + "main" + os.sep in f]
-    for f in targets:
-        txt = open(f, encoding="utf-8").read()
-        for m in pattern.finditer(txt):
-            typ, name = m.group(1), m.group(2)
-            if typ.startswith("android:"):
-                continue  # framework resources always exist
-            if name in defined.get(typ, set()):
-                continue
-            # R.<type>.<name> in java is covered by the same pattern
-            line = txt[:m.start()].count("\n") + 1
-            err("%s:%d: @%s/%s is not defined"
-                % (os.path.relpath(f, ROOT), line, typ, name))
-
-
 def check_view_bindings():
     """b.<field> must be a real id in that screen's layout (viewBinding is generated)."""
     layouts = _layout_ids()
@@ -488,6 +495,7 @@ def main():
     check_observer_lifecycle()
     check_page_agent_listeners()
     check_resources()
+    check_java_resource_refs()
     check_view_bindings()
     check_build_inputs()
     check_custom_views()
