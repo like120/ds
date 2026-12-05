@@ -56,6 +56,36 @@ def build_site():
     </body></html>"""
 
 
+SAMPLE_SHAPES = {
+    # markup flattened from the public pages the shipped pipelines target
+    "hn": ("""<html><body><table>
+        <tr class='athing'><td class='title'><span class='rank'>1.</span></td>
+          <td><span class='titleline'><a href='https://a.example/1'>Story one</a></span></td></tr>
+        <tr><td class='subtext'><span class='score'>123 points</span></td></tr>
+        <tr class='athing'><td class='title'><span class='rank'>2.</span></td>
+          <td><span class='titleline'><a href='https://a.example/2'>Story two</a></span></td></tr>
+        </table><a class='morelink' href='/news?p=2'>More</a></body></html>""",
+        {"tr.athing": 2, "tr.athing .titleline > a": 2, "tr.athing .rank": 2,
+         "td.subtext .score": 1, "a.morelink": 1}),
+    "quotes": ("""<html><body>
+        <div class='quote'><span class='text'>q1</span><small class='author'>A</small>
+          <div class='tags'><a class='tag'>t1</a><a class='tag'>t2</a></div></div>
+        <div class='quote'><span class='text'>q2</span><small class='author'>B</small>
+          <div class='tags'><a class='tag'>t3</a></div></div>
+        <ul class='pager'><li class='next'><a href='/page/2/'>Next</a></li></ul>
+        </body></html>""",
+        {"div.quote": 2, "li.next a": 1, "div.quote .text": 2}),
+    "books": ("""<html><body>
+        <article class='product_pod'><h3><a href='catalogue/a.html' title='A'>A Book</a></h3>
+          <p class='price_color'>GBP 10.00</p></article>
+        <article class='product_pod'><h3><a href='catalogue/b.html' title='B'>B Book</a></h3>
+          <p class='price_color'>GBP 20.00</p></article>
+        </body></html>""",
+        {"article.product_pod": 2, "article.product_pod h3 a": 2,
+         "article.product_pod .price_color": 2}),
+}
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         body = PAGES.get(self.path, "<html><body>404</body></html>")
@@ -124,38 +154,134 @@ def match_class(el, cls):
     return cls in el.attr("class").split()
 
 
+def parse_compound(part):
+    """tag / .class / #id / [attr op value] / :nth-of-type(n) / :nth-child(n)"""
+    import re as _re
+    tag, cls, ident, attrs, nth_type, nth_child = "", [], "", [], None, None
+    i = 0
+    while i < len(part):
+        c = part[i]
+        if c == ".":
+            j = i + 1
+            while j < len(part) and (part[j].isalnum() or part[j] in "-_"):
+                j += 1
+            cls.append(part[i + 1:j])
+            i = j
+        elif c == "#":
+            j = i + 1
+            while j < len(part) and (part[j].isalnum() or part[j] in "-_"):
+                j += 1
+            ident = part[i + 1:j]
+            i = j
+        elif c == "[":
+            j = part.index("]", i)
+            body = part[i + 1:j]
+            m = _re.match(r"([\w:-]+)\s*([~^$*]?=)?\s*['\"]?([^'\"]*)['\"]?", body)
+            if m:
+                attrs.append((m.group(1), m.group(2), m.group(3)))
+            i = j + 1
+        elif c == ":":
+            j = i + 1
+            while j < len(part) and part[j].isalpha():
+                j += 1
+            pseudo = part[i + 1:j]
+            arg = None
+            if j < len(part) and part[j] == "(":
+                k = part.index(")", j)
+                arg = part[j + 1:k]
+                j = k + 1
+            if pseudo == "nth-of-type" and arg:
+                nth_type = int(arg)
+            elif pseudo == "nth-child" and arg:
+                nth_child = int(arg)
+            i = j
+        else:
+            j = i
+            while j < len(part) and (part[j].isalnum() or part[j] in "-_*"):
+                j += 1
+            tag = part[i:j]
+            i = j
+    return tag, cls, ident, attrs, nth_type, nth_child
+
+
+def element_matches(part, el):
+    tag, cls, ident, attrs, nth_type, nth_child = parse_compound(part)
+    if tag and tag != "*" and el.tag != tag:
+        return False
+    if ident and el.attr("id") != ident:
+        return False
+    have = el.attr("class").split()
+    for c in cls:
+        if c not in have:
+            return False
+    for name, op, want in attrs:
+        got = el.attr(name)
+        if not got:
+            return False
+        if op is None:
+            continue
+        if op == "=" and got != want:
+            return False
+        if op == "^=" and not got.startswith(want):
+            return False
+        if op == "$=" and not got.endswith(want):
+            return False
+        if op == "*=" and want not in got:
+            return False
+        if op == "~=" and want not in got.split():
+            return False
+    parent = el.parent
+    if parent is not None:
+        if nth_child:
+            if parent.children.index(el) != nth_child - 1:
+                return False
+        if nth_type:
+            seen = 0
+            for sib in parent.children:
+                if (not tag) or sib.tag == tag:
+                    seen += 1
+                    if sib is el:
+                        break
+            if seen != nth_type:
+                return False
+    elif nth_child or nth_type:
+        return False
+    return True
+
+
+def descendants(el):
+    out = []
+    stack = list(el.children)
+    while stack:
+        node = stack.pop(0)
+        out.append(node)
+        stack = [c for c in node.children] + stack
+    return out
+
+
 def select(root, sel):
-    """supports .class, tag, tag.class, .a .b (descendant) chains"""
-    parts = [p for p in sel.strip().split() if p]
+    """supports descendant chains, `>` child steps, classes, ids, [attr op value] and
+    :nth-of-type / :nth-child -- the subset the crawl engine implements"""
+    tokens = [t for t in sel.replace(">", " > ").split() if t]
     cur = [root]
-    for part in parts:
+    child_step = False
+    for token in tokens:
+        if token == ">":
+            child_step = True
+            continue
         nxt = []
         for base in cur:
-            stack = list(base.children)
-            while stack:
-                el = stack.pop(0)
-                if match(part, el):
+            pool = list(base.children) if child_step else descendants(base)
+            for el in pool:
+                if element_matches(token, el) and el not in nxt:
                     nxt.append(el)
-                stack = [c for c in el.children] + stack
         cur = nxt
-    # document order
+        child_step = False
     order = {}
-
-    def walk(n, acc):
-        for c in n.children:
-            order[id(c)] = len(order)
-            walk(c, acc)
-
-    walk(root, [])
+    for i, el in enumerate(descendants(root)):
+        order[id(el)] = i
     cur.sort(key=lambda e: order.get(id(e), 0))
     return cur
-
-
-def match(part, el):
-    if "." in part:
-        tag, cls = part.split(".", 1)
-        return (not tag or el.tag == tag) and match_class(el, cls)
-    return el.tag == part
 
 
 TEMPLATES = {
@@ -301,6 +427,19 @@ def main():
                 print("FAIL cond %r -> %s (want %s)" % (expr, got, want))
                 ok = False
         print("cond-eval cases:", len(cases))
+
+        # the selectors the shipped pipelines use must resolve against the page shapes they
+        # target; this guards the samples from silently becoming no-op crawls
+        sel_cases = 0
+        for name, (html, expect) in SAMPLE_SHAPES.items():
+            root = parse(html)
+            for sel, want in expect.items():
+                got = len(select(root, sel))
+                sel_cases += 1
+                if got != want:
+                    print("FAIL selector %s :: %r -> %d (want %d)" % (name, sel, got, want))
+                    ok = False
+        print("sample selector cases:", sel_cases)
         # 3 pages of results, page 4 is a self loop and must not be entered
         want = ['"alpha"', '"beta"', '"gamma"', '"delta"', '"epsilon"']
         if quotes != want:
