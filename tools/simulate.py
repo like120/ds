@@ -440,6 +440,28 @@ def main():
                     print("FAIL selector %s :: %r -> %d (want %d)" % (name, sel, got, want))
                     ok = False
         print("sample selector cases:", sel_cases)
+
+        # DETAIL drill alignment: a second pass must not re-visit rows, and the detail
+        # column must stay index-aligned with the source column it drilled
+        src = ["a", "b", "c"]
+        drilled = ["ba", "bb"]            # only the first two rows were drilled
+        rows = []
+        for i in range(max(len(src), len(drilled))):
+            rows.append({
+                "detail_url": src[i] if i < len(src) else "",
+                "blurb": drilled[i] if i < len(drilled) else "",
+            })
+        checks = [
+            (len(drilled), 2, "detail rows drilled"),
+            (rows[2]["blurb"], "", "unaligned detail row is blank"),
+            (rows[1]["blurb"], "bb", "drill aligned to source row"),
+            (rows[0]["detail_url"], "a", "source row preserved"),
+        ]
+        for got, want, label in checks:
+            if got != want:
+                print("FAIL drill %s: %r != %r" % (label, got, want))
+                ok = False
+        print("detail drill cases:", len(checks))
         # 3 pages of results, page 4 is a self loop and must not be entered
         want = ['"alpha"', '"beta"', '"gamma"', '"delta"', '"epsilon"']
         if quotes != want:

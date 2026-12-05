@@ -205,6 +205,20 @@ public class EngineContractTest {
     }
 
     @Test
+    public void detailColumnStaysAlignedWithItsSourceColumn() {
+        RunContext ctx = new RunContext();
+        ctx.column("detail_url").values.addAll(
+                java.util.Arrays.asList("a.html", "b.html", "c.html"));
+        ctx.putRow(0, "blurb", "Alpha");
+        ctx.putRow(1, "blurb", "Beta");
+        ctx.commitRow();
+        assertEquals(3, ctx.rowCount());
+        assertEquals("Alpha", ctx.rows.get(0).get("blurb"));
+        assertEquals("a.html", ctx.rows.get(0).get("detail_url"));
+        assertEquals("", ctx.rows.get(2).get("blurb"));
+    }
+
+    @Test
     public void putRowGrowsTheColumnToFit() {
         RunContext ctx = new RunContext();
         ctx.putRow(3, "price", "9.99");

@@ -586,12 +586,28 @@ public final class GraphRunner {
             RunLog.warn("detail", "no rows in column \"" + column + "\", skipping drill");
             return -1;
         }
-        int limit = Math.min(Math.min(n.maxItems, src.values.size()), 8);
+        // maxItems unset (0) used to truncate the drill to zero pages; fall back to a sane
+        // default and never exceed the hard visit ceiling per node execution
+        int want = n.maxItems <= 0 ? 8 : n.maxItems;
+        RunContext.Column drilled = ctx.detailColumns.get(field);
+        int from = drilled == null ? 0 : drilled.values.size();
+        int limit = Math.max(0, Math.min(Math.min(want, src.values.size() - from), 8));
+        if (limit == 0) {
+            RunLog.info("detail", "column \"" + column + "\" already drilled ("
+                    + from + " row(s))");
+            return -1;
+        }
         String returnUrl = liveUrl;
-        RunLog.info("detail", "drilling " + limit + " page(s) from column \"" + column + "\"");
+        RunLog.info("detail", "drilling " + limit + " page(s) from column \"" + column + "\""
+                + (from == 0 ? "" : " starting at row " + (from + 1)));
         int done = 0;
-        for (int i = 0; i < limit; i++) {
+        for (int k = 0; k < limit; k++) {
             if (aborted.get()) {
+                break;
+            }
+            int i = from + k;
+            if (budgetPages >= pageBudget) {
+                RunLog.warn("detail", "page budget reached, stopping drill");
                 break;
             }
             String url = HttpFetcher.resolve(liveUrl, src.values.get(i));
