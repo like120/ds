@@ -68,6 +68,27 @@ public class EngineContractTest {
     }
 
     @Test
+    public void selectorSupportsNthOfTypeFromThePageAgent() {
+        // agent.js derives paths like "div.quote:nth-of-type(2)"; the headless engine must
+        // resolve exactly the same element or a picked sample would silently point elsewhere
+        Dom.Element doc = Dom.parse(QUOTES);
+        assertEquals("\"beta\"", doc.findFirst("div.quote:nth-of-type(2) span.text").text());
+        assertEquals(1, doc.findAll("div.quote:nth-of-type(2)").size());
+        // the two quote cards are div siblings, so each index matches exactly one of them
+        assertEquals(1, doc.findAll("div.quote:nth-of-type(1)").size());
+        assertEquals(1, doc.findAll("div.quote:nth-of-type(2)").size());
+        // the page agent emits "tag:nth-of-type(n)" for every segment of a deep path, so
+        // nested containers must resolve too
+        Dom.Element nested = Dom.parse("<div><div>a</div><div>b</div></div>"
+                + "<div><div>c</div><div>d</div></div>");
+        // outer div 2 plus the second div inside each container
+        assertEquals(3, nested.findAll("div:nth-of-type(2)").size());
+        assertEquals("b", nested.findFirst("div:nth-of-type(1) div:nth-of-type(2)").text());
+        assertEquals("d", nested.findFirst("div:nth-of-type(2) div:nth-of-type(2)").text());
+        assertTrue(doc.findAll("div.quote:nth-of-type(9)").isEmpty());
+    }
+
+    @Test
     public void selectorSupportsAttributeOperators() {
         Dom.Element doc = Dom.parse("<a href='/x' data-kind='detail'>x</a>"
                 + "<a href='https://ext/y'>y</a>");

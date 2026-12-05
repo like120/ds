@@ -477,6 +477,7 @@ public final class Dom {
             final List<String> classes = new ArrayList<>();
             final List<String[]> attrs = new ArrayList<>(); // {name, op, value}
             int nthChild = -1;      // 1-based, -1 = no constraint
+            int nthOfType = -1;     // 1-based, index among same-tag siblings
             int nthLast = -1;
             boolean firstChild;
             String notClass;
@@ -622,6 +623,11 @@ public final class Dom {
                             if ("nth-child".equals(p)) {
                                 try {
                                     step.nthChild = Integer.parseInt(arg.trim());
+                                } catch (Exception ignored) {
+                                }
+                            } else if ("nth-of-type".equals(p)) {
+                                try {
+                                    step.nthOfType = Integer.parseInt(arg.trim());
                                 } catch (Exception ignored) {
                                 }
                             } else if ("nth-last-child".equals(p)) {
@@ -782,6 +788,25 @@ public final class Dom {
             if (s.nthChild > 0) {
                 Element p = e.parent;
                 if (p == null || p.children.indexOf(e) != s.nthChild - 1) {
+                    return false;
+                }
+            }
+            if (s.nthOfType > 0) {
+                Element p = e.parent;
+                if (p == null) {
+                    return false;
+                }
+                int seen = 0;
+                boolean typed = s.tag != null && !s.tag.isEmpty();
+                for (Element sibling : p.children) {
+                    if (!typed || sibling.tag.equalsIgnoreCase(s.tag)) {
+                        seen++;
+                        if (sibling == e) {
+                            break;
+                        }
+                    }
+                }
+                if (seen != s.nthOfType) {
                     return false;
                 }
             }
