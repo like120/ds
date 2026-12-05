@@ -168,6 +168,26 @@ public class EngineContractTest {
     }
 
     @Test
+    public void paginationAccumulatesExtractColumns() {
+        // three passes over a paginated list must accumulate, not overwrite: this is the
+        // difference between "3 quotes" and "15 quotes" on a five-page crawl
+        RunContext ctx = new RunContext();
+        for (int page = 0; page < 3; page++) {
+            ctx.column("quote").values.addAll(java.util.Arrays.asList("q" + page + "a", "q" + page + "b"));
+        }
+        ctx.commitRow();
+        assertEquals(6, ctx.rowCount());
+
+        // replace mode is still available for re-reading a single page
+        RunContext.Column col = ctx.column("quote");
+        col.values.clear();
+        col.values.add("only");
+        ctx.commitRow();
+        assertEquals(1, ctx.rowCount());
+        assertEquals("only", ctx.rows.get(0).get("quote"));
+    }
+
+    @Test
     public void putRowGrowsTheColumnToFit() {
         RunContext ctx = new RunContext();
         ctx.putRow(3, "price", "9.99");

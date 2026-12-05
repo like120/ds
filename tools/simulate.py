@@ -197,11 +197,9 @@ class Engine:
             self.ctx["matches"] += len(cards)
             texts = extract(cards, "{{.text}}")
             authors = extract(cards, "{{.author}}")
+            # extract nodes append across pagination passes (mode=append is the default)
             col_t = self.ctx["columns"].setdefault("quote", [])
             col_a = self.ctx["columns"].setdefault("author", [])
-            if loop == 0:
-                col_t.clear()
-                col_a.clear()
             col_t.extend(texts)
             col_a.extend(authors)
             quotes_seen.extend(texts)
@@ -313,6 +311,10 @@ def main():
             ok = False
         if len(e.ctx["columns"]["author"]) != 5:
             print("FAIL author column:", e.ctx["columns"]["author"])
+            ok = False
+        # three pages x 2/1/1 quotes = 5 rows accumulated, not 1 page worth
+        if len(e.ctx["columns"]["quote"]) != 5 or e.ctx["columns"]["quote"] == []:
+            print("FAIL quote accumulation:", e.ctx["columns"]["quote"])
             ok = False
         print("SELFTEST", "PASS" if ok else "FAIL")
         return 0 if ok else 1

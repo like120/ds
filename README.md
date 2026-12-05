@@ -73,6 +73,9 @@
 `NAVIGATE` `WAIT` `SELECT` `EXTRACT` `ATTR` `PAGINATE` `DETAIL` `SCROLL` `CLICK`
 `INPUT` `JS EVAL` `BRANCH`
 
+`EXTRACT` / `ATTR` 节点默认**追加**列（翻页时逐页累积），`mode=replace` 可改成覆盖；
+`SELECT` 的列是「当前页快照」，用于检查器与行数统计。
+
 抽取模板 token：
 
 ```

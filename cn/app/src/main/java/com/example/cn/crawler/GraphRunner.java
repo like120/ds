@@ -363,6 +363,9 @@ public final class GraphRunner {
         String field = n.get("field", "selection");
         List<String> preview = awaitList(n, selector, "{{text}}", Math.min(n.maxItems, 200), 8000);
         RunContext.Column col = ctx.column(field);
+        // the selection column is a snapshot of the current page (it feeds the inspector and
+        // the row count), so it is intentionally replaced on every pagination pass; the
+        // extract/attr columns are the ones that accumulate
         col.values.clear();
         col.values.addAll(preview);
         ctx.vars.put("rowSelector", selector);
@@ -393,10 +396,13 @@ public final class GraphRunner {
         List<String> values = awaitList(n, selector, template, limit, 10_000);
         ctx.selectorMatches += values.size();
         RunContext.Column col = ctx.column(field);
-        if ("append".equals(n.get("mode", "replace"))) {
+        // pagination replays the same nodes on the next page, so the natural semantic of a
+        // second pass is "add to what we already collected". "replace" is still available for
+        // re-reading a single page (e.g. after a click changed the layout).
+        if ("replace".equals(n.get("mode", "append"))) {
+            col.values.clear();
             col.values.addAll(values);
         } else {
-            col.values.clear();
             col.values.addAll(values);
         }
         RunLog.data("extract", field + " ← " + selector + " · " + values.size() + " values"
@@ -441,7 +447,9 @@ public final class GraphRunner {
             throw new IllegalStateException(err[0]);
         }
         RunContext.Column col = ctx.column(field);
-        col.values.clear();
+        if ("replace".equals(n.get("mode", "append"))) {
+            col.values.clear();
+        }
         col.values.addAll(out);
         ctx.selectorMatches += out.size();
         RunLog.data("attr", field + " ← @" + attr + " · " + out.size() + " values"

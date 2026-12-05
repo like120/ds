@@ -85,7 +85,7 @@ Absolute rule: `crawler` never imports `ui`; `ui` never parses HTML itself.
 | `navigate` | open a url | `url`, `waitMs` |
 | `wait` | settle / wait for selector | `waitMs`, `ready` |
 | `select` | collect a list of matches | `selector`, `maxItems`, `field` |
-| `extract` | template extraction | `selector`, `template`, `field` |
+| `extract` | template extraction | `selector`, `template`, `field`, `mode` |
 | `attr` | attribute extraction | `selector`, `attr`, `field` |
 | `paginate` | follow next page (bounded) | `next`, `maxPages`, `urlTemplate` |
 | `detail` | drill into each row url | `column`, `selector`, `template` |
@@ -94,6 +94,13 @@ Absolute rule: `crawler` never imports `ui`; `ui` never parses HTML itself.
 | `input` | type + submit | `selector`, `text`, `submit` |
 | `script` | page JS, structured probes | `script`, `field` |
 | `cond` | gate the pipeline | `expr`, `onFalse` |
+
+### Column semantics
+
+`extract` and `attr` **append** by default, so a pipeline that loops over pages accumulates
+one row per match across every page (`mode: replace` overrides this for re-reading a page).
+`select` replaces its column: it is a snapshot of the current page used by the inspector and
+the row counter, not a dataset.
 
 ### Extraction templates
 
