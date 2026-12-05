@@ -812,6 +812,12 @@ public final class GraphRunner {
         record.apiCalls = ctx.apiCalls;
         record.scriptRuns = ctx.scriptRuns;
         record.selectorMatches = ctx.selectorMatches;
+        if (ctx.skipped > 0) {
+            String note = "row cap · " + ctx.skipped + " row(s) truncated";
+            record.note = record.note == null || record.note.isEmpty() ? note
+                    : record.note + " · " + note;
+            RunLog.warn("engine", note);
+        }
         int previewLimit = RunRecord.PREVIEW_ROWS;
         long cells = 0;
         List<RunContext.Column> cols = new ArrayList<>(ctx.columns);

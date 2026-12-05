@@ -62,6 +62,7 @@ public class RunDetailActivity extends AppCompatActivity {
             return;
         }
         bindHeader();
+        renderNote();
         bindSummary();
         bindTable();
         bindTimings();
@@ -234,6 +235,20 @@ public class RunDetailActivity extends AppCompatActivity {
             stream.append(new RunLog.Entry(0, record.startedAt, RunLog.Level.WARN, "report",
                     "log was not captured for this run"));
         }
+    }
+
+    private void renderNote() {
+        TextView note = b.rdNote;
+        if (note == null) {
+            return;
+        }
+        String text = record.note == null ? "" : record.note.trim();
+        if (text.isEmpty()) {
+            note.setVisibility(android.view.View.GONE);
+            return;
+        }
+        note.setText("! " + text);
+        note.setVisibility(android.view.View.VISIBLE);
     }
 
     private void export(boolean json) {
