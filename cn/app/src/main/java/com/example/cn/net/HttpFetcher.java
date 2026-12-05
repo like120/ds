@@ -71,6 +71,7 @@ public final class HttpFetcher {
     private static final int TIMEOUT_CONNECT = 12_000;
     private static final int TIMEOUT_READ = 20_000;
     private static final long MAX_BODY = 6L * 1024 * 1024;
+    private static final int MAX_REDIRECTS = 6;
 
     private HttpFetcher() {
     }
@@ -92,7 +93,7 @@ public final class HttpFetcher {
             conn = (HttpURLConnection) url.openConnection();
             conn.setConnectTimeout(TIMEOUT_CONNECT);
             conn.setReadTimeout(TIMEOUT_READ);
-            conn.setInstanceFollowRedirects(true);
+            conn.setInstanceFollowRedirects(false);
             conn.setRequestMethod(method);
             conn.setRequestProperty("User-Agent", UA);
             conn.setRequestProperty("Accept",
@@ -115,14 +116,40 @@ public final class HttpFetcher {
                 }
             }
             int status = conn.getResponseCode();
+            int hops = 0;
+            while (status >= 300 && status < 400 && hops < MAX_REDIRECTS) {
+                String location = conn.getHeaderField("Location");
+                if (location == null || location.isEmpty()) {
+                    break;
+                }
+                String next = resolve(conn.getURL().toString(), location);
+                conn.disconnect();
+                hops++;
+                RunLog.net("http", "  ↳ " + status + " → " + Fmt_short(next));
+                conn = (HttpURLConnection) new URL(next).openConnection();
+                conn.setConnectTimeout(TIMEOUT_CONNECT);
+                conn.setReadTimeout(TIMEOUT_READ);
+                conn.setInstanceFollowRedirects(false);
+                boolean seeOther = status == 303;
+                String nextMethod = seeOther ? "GET" : method;
+                conn.setRequestMethod(nextMethod);
+                conn.setRequestProperty("User-Agent", UA);
+                conn.setRequestProperty("Accept", "*/*");
+                conn.setRequestProperty("Accept-Encoding", "gzip");
+                if (!"GET".equals(nextMethod) && headers != null) {
+                    for (Map.Entry<String, String> h : headers.entrySet()) {
+                        conn.setRequestProperty(h.getKey(), h.getValue());
+                    }
+                }
+                status = conn.getResponseCode();
+            }
             String ct = conn.getContentType();
             InputStream is = status >= 400 ? conn.getErrorStream() : conn.getInputStream();
             if (is == null) {
                 is = conn.getErrorStream();
             }
             byte[] payload = readAll(is, conn.getContentEncoding());
-            String charset = charsetOf(ct);
-            String text = new String(payload, Charset.forName(charset));
+            String text = new String(payload, Charset.forName(charsetOf(ct, payload)));
             long elapsed = System.currentTimeMillis() - t0;
             Response resp = new Response(conn.getURL().toString(), status,
                     ct == null ? "?" : ct, text, payload.length, elapsed);
@@ -150,8 +177,15 @@ public final class HttpFetcher {
         if (ct == null) {
             return "";
         }
-        int i = ct.indexOf(';');
-        return i > 0 ? ct.substring(0, i) : ct;
+        String v = ct;
+        int slash = v.indexOf("://");
+        if (slash > 0) {
+            // a url, not a content type
+            return v.length() > 90 ? v.substring(0, 87) + "…" : v;
+        }
+        int i = v.indexOf(';');
+        v = i > 0 ? v.substring(0, i) : v;
+        return v.length() > 40 ? v.substring(0, 37) + "…" : v;
     }
 
     private static String humanSize(long v) {
@@ -185,7 +219,9 @@ public final class HttpFetcher {
         return bos.toByteArray();
     }
 
-    private static String charsetOf(String contentType) {
+    /** header charset first, then a <meta charset> sniff (cjk sites often omit the header) */
+    private static String charsetOf(String contentType, byte[] payload) {
+        String meta = sniffMetaCharset(payload);
         if (contentType != null) {
             String lower = contentType.toLowerCase(Locale.US);
             int i = lower.indexOf("charset=");
@@ -198,13 +234,47 @@ public final class HttpFetcher {
                 cs = cs.replace("\"", "").trim();
                 try {
                     if (Charset.isSupported(cs)) {
-                        return cs;
+                        return normalize(cs);
                     }
                 } catch (Exception ignored) {
                 }
             }
         }
+        if (meta != null) {
+            return meta;
+        }
         return StandardCharsets.UTF_8.name();
+    }
+
+    private static String normalize(String cs) {
+        // gb2312 pages are almost always gbk in practice
+        return "gb2312".equalsIgnoreCase(cs) ? "GBK" : cs;
+    }
+
+    private static String sniffMetaCharset(byte[] payload) {
+        if (payload == null || payload.length == 0) {
+            return null;
+        }
+        int limit = Math.min(payload.length, 4096);
+        String head = new String(payload, 0, limit, StandardCharsets.ISO_8859_1).toLowerCase(Locale.US);
+        int i = head.indexOf("charset=");
+        if (i < 0) {
+            return null;
+        }
+        int end = i + 8;
+        while (end < head.length() && (head.charAt(end) == '"' || head.charAt(end) == '\'')) {
+            end++;
+        }
+        int stop = end;
+        while (stop < head.length() && " \t\r\n\"'/>;".indexOf(head.charAt(stop)) < 0) {
+            stop++;
+        }
+        String cs = head.substring(end, stop).trim();
+        try {
+            return Charset.isSupported(cs) ? normalize(cs) : null;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     /** Resolve a possibly relative href against a base url. */

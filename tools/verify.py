@@ -216,8 +216,20 @@ def check_layout_hygiene():
                                "width" if orient == "horizontal" else "height", dim))
 
 
+def check_foreground_service_permissions():
+    man = os.path.join(SRC, "AndroidManifest.xml")
+    txt = open(man, encoding="utf-8").read()
+    if 'foregroundServiceType="dataSync"' in txt:
+        if "FOREGROUND_SERVICE_DATA_SYNC" not in txt:
+            err("AndroidManifest: dataSync foreground service without "
+                "FOREGROUND_SERVICE_DATA_SYNC permission")
+        if "FOREGROUND_SERVICE\"" not in txt:
+            err("AndroidManifest: foreground service without FOREGROUND_SERVICE permission")
+
+
 def main():
     check_parse()
+    check_foreground_service_permissions()
     check_layout_hygiene()
     check_manifest_classes()
     check_unused_imports()
