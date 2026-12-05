@@ -300,6 +300,145 @@ def check_page_agent_listeners():
             warn("agent.js: %s listener on %s is never removed" % (event, target))
 
 
+# ---------------------------------------------------------------- resources & bindings
+
+def _camel(s):
+    parts = s.split("_")
+    return parts[0] + "".join(x[:1].upper() + x[1:] for x in parts[1:])
+
+
+def _defined_resources():
+    res = os.path.join(SRC, "res")
+    defined = {}
+    for d in sorted(os.listdir(res)):
+        path = os.path.join(res, d)
+        if not os.path.isdir(path):
+            continue
+        typ = d.split("-")[0]
+        for f in os.listdir(path):
+            defined.setdefault(typ, set()).add(f.split(".")[0])
+    for vf in glob.glob(os.path.join(res, "values*", "*.xml")):
+        txt = open(vf, encoding="utf-8").read()
+        for m in re.finditer(r'<(string|color|dimen|style|attr|integer|bool|array|'
+                             r'string-array|plurals|drawable|fraction)\s+name="([^"]+)"', txt):
+            defined.setdefault(m.group(1), set()).add(m.group(2))
+    ids = set()
+    for pattern in ("layout*", "menu", "navigation", "xml", "drawable*"):
+        for f in glob.glob(os.path.join(res, pattern, "*.xml")):
+            ids.update(re.findall(r'@\+id/(\w+)', open(f, encoding="utf-8").read()))
+    defined.setdefault("id", set()).update(ids)
+    return defined
+
+
+def _layout_ids():
+    out = {}
+    for f in glob.glob(os.path.join(SRC, "res", "layout", "*.xml")):
+        out[os.path.basename(f)[:-4]] = set(
+            re.findall(r'@\+id/(\w+)', open(f, encoding="utf-8").read()))
+    return out
+
+
+def _included_children(layout_ids):
+    """<include android:id="@+id/x" layout="@layout/y"/> exposes y's ids under binding x."""
+    out = {}
+    for f in glob.glob(os.path.join(SRC, "res", "layout", "*.xml")):
+        txt = open(f, encoding="utf-8").read()
+        for m in re.finditer(r'<include\b[^>]*?layout="@layout/(\w+)"[^>]*?>', txt, re.S):
+            block = m.group(0)
+            idm = re.search(r'@\+id/(\w+)', block)
+            if idm:
+                out.setdefault(os.path.basename(f)[:-4], {})[_camel(idm.group(1))] = \
+                    layout_ids.get(m.group(1), set())
+    return out
+
+
+def check_resources():
+    """every @type/name must exist, in xml, java and the manifest."""
+    defined = _defined_resources()
+    pattern = re.compile(r'@(?:\+)?(color|dimen|string|drawable|mipmap|style|id|layout|menu|'
+                         r'navigation|anim|xml|array|integer|bool|attr|plurals|fraction)'
+                         r'/([\w.]+)')
+    targets = glob.glob(os.path.join(SRC, "res", "**", "*.xml"), recursive=True)
+    targets.append(os.path.join(SRC, "AndroidManifest.xml"))
+    targets += [f for f in java_files() if os.sep + "main" + os.sep in f]
+    for f in targets:
+        txt = open(f, encoding="utf-8").read()
+        for m in pattern.finditer(txt):
+            typ, name = m.group(1), m.group(2)
+            if name in defined.get(typ, set()):
+                continue
+            # R.<type>.<name> in java is covered by the same pattern
+            line = txt[:m.start()].count("\n") + 1
+            err("%s:%d: @%s/%s is not defined"
+                % (os.path.relpath(f, ROOT), line, typ, name))
+
+
+def check_view_bindings():
+    """b.<field> must be a real id in that screen's layout (viewBinding is generated)."""
+    layouts = _layout_ids()
+    includes = _included_children(layouts)
+    for f in java_files():
+        txt = open(f, encoding="utf-8").read()
+        m = re.search(r'(Fragment\w+|Activity\w+|Item\w+|Dialog\w+)Binding\.(?:inflate|bind)', txt)
+        if not m:
+            continue
+        stem = m.group(1)
+        if stem.endswith("Binding"):
+            stem = stem[: -len("Binding")]
+        snake = re.sub(r"(?<!^)([A-Z])", r"_\1", stem).lower()
+        layout = snake if snake in layouts else None
+        if layout is None:
+            for name in layouts:
+                if _camel(name) == _camel(stem):
+                    layout = name
+                    break
+        if layout is None:
+            err("%s: no layout found for %s" % (os.path.relpath(f, ROOT), m.group(1)))
+            continue
+        valid = {_camel(i) for i in layouts[layout]}
+        valid.add("getRoot")
+        valid.add("getLifecycleOwner")
+        for im in re.finditer(r'\bb\.(\w+)(\.(\w+))?', txt):
+            field = im.group(1)
+            if field not in valid:
+                line = txt[:im.start()].count("\n") + 1
+                err("%s:%d: b.%s is not an id in res/layout/%s.xml"
+                    % (os.path.relpath(f, ROOT), line, field, layout))
+                continue
+            child = im.group(3)
+            if child and field in includes.get(layout, {}):
+                kids = {_camel(i) for i in includes[layout][field]}
+                if child not in kids:
+                    line = txt[:im.start()].count("\n") + 1
+                    err("%s:%d: b.%s.%s — @layout/%s has no id %s"
+                        % (os.path.relpath(f, ROOT), line, field, child,
+                           field, child))
+
+
+def check_build_inputs():
+    """things aapt/gradle reject before a single line of java compiles."""
+    res = os.path.join(SRC, "res")
+    for d in sorted(os.listdir(res)):
+        path = os.path.join(res, d)
+        if not os.path.isdir(path) or "-" in d and d.split("-")[0] not in (
+                "layout", "values", "drawable", "mipmap", "color", "menu", "navigation",
+                "anim", "xml", "raw", "font"):
+            continue
+        for f in os.listdir(path):
+            if f.endswith((".bak", ".orig", ".rej", ".tmp", ".swp", "~")):
+                err("res/%s/%s: aapt2 rejects backup files in res/ (delete or move it)"
+                    % (d, f))
+    gradlew = os.path.join(ROOT, "cn", "gradlew")
+    if os.path.exists(gradlew) and not os.access(gradlew, os.X_OK):
+        warn("cn/gradlew is not executable; run chmod +x cn/gradlew")
+    props = os.path.join(ROOT, "cn", "gradle", "wrapper", "gradle-wrapper.properties")
+    if os.path.exists(props):
+        txt = open(props, encoding="utf-8").read()
+        m = re.search(r'gradle-(\d+)\.(\d+)', txt)
+        if m and int(m.group(1)) < 8:
+            warn("gradle wrapper is %s.x; AGP 8+ needs 8.x" % m.group(1))
+
+
 def check_observer_lifecycle():
     for f in java_files():
         txt = open(f, encoding="utf-8").read()
@@ -314,6 +453,9 @@ def main():
     check_parse()
     check_observer_lifecycle()
     check_page_agent_listeners()
+    check_resources()
+    check_view_bindings()
+    check_build_inputs()
     check_pseudo_scanners()
     check_self_recursion()
     check_foreground_service_permissions()

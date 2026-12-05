@@ -49,8 +49,9 @@ public class HomeFragment extends Fragment {
     private final Handler pulse = new Handler(Looper.getMainLooper());
     private GraphStore store;
     private String activeGraphId;
-    private com.example.cn.ui.views.SparklineView metricPagesSpark;
-    private com.example.cn.ui.views.SparklineView metricRowsSpark;
+    private com.example.cn.ui.views.SparklineView sparkPages;
+    private com.example.cn.ui.views.SparklineView sparkRows;
+    private com.example.cn.ui.views.SparklineView sparkReqs;
 
     private final RunService.Observer observer = new RunService.Observer() {
         @Override
@@ -90,8 +91,12 @@ public class HomeFragment extends Fragment {
                 return;
             }
             b.topology.pulseRandom();
-            b.metricPagesSpark.push(0.3f + (float) Math.random() * 0.6f);
-            b.metricRowsSpark.push(0.25f + (float) Math.random() * 0.7f);
+            if (sparkPages != null) {
+                sparkPages.push(0.3f + (float) Math.random() * 0.6f);
+            }
+            if (sparkRows != null) {
+                sparkRows.push(0.25f + (float) Math.random() * 0.7f);
+            }
             pulse.postDelayed(this, 2600);
         }
     };
@@ -121,20 +126,20 @@ public class HomeFragment extends Fragment {
         b.metricPages.metricLabel.setText("PAGES");
         b.metricPages.metricValue.setText("0");
         b.metricPages.metricRail.setBackgroundColor(0xFF22D3EE);
-        b.metricPages.metricSpark.setColor(0xFF22D3EE);
-        b.metricPagesSpark = b.metricPages.metricSpark;
+        sparkPages = b.metricPages.metricSpark;
+        sparkPages.setColor(0xFF22D3EE);
 
         b.metricRows.metricLabel.setText("ROWS");
         b.metricRows.metricValue.setText("0");
         b.metricRows.metricRail.setBackgroundColor(0xFF2EE6A8);
-        b.metricRows.metricSpark.setColor(0xFF2EE6A8);
-        b.metricRowsSpark = b.metricRows.metricSpark;
+        sparkRows = b.metricRows.metricSpark;
+        sparkRows.setColor(0xFF2EE6A8);
 
         b.metricReq.metricLabel.setText("REQS");
         b.metricReq.metricValue.setText("0");
         b.metricReq.metricRail.setBackgroundColor(0xFFFF2D95);
-        b.metricReq.metricSpark.setColor(0xFFFF2D95);
-
+        sparkReqs = b.metricReq.metricSpark;
+        sparkReqs.setColor(0xFFFF2D95);
         b.meterHealth.setSegments(20);
         b.meterHealth.setValue(0.82f);
     }
@@ -253,7 +258,9 @@ public class HomeFragment extends Fragment {
         } else {
             RunService.get().start(g, null, false);
         }
-        b.metricReqSpark.push(0.5f);
+        if (sparkReqs != null) {
+            sparkReqs.push(0.5f);
+        }
     }
 
     private Graph currentGraph() {
