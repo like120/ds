@@ -155,24 +155,25 @@ def match_class(el, cls):
 
 
 def parse_compound(part):
-    """tag / .class / #id / [attr op value] / :nth-of-type(n) / :nth-child(n)"""
+    """tag / .class / #id / [attr op value] / :nth-of-type / :nth-child /
+    :nth-last-of-type / :first-child / :not(.class) -- the subset Dom.Selector implements"""
     import re as _re
-    tag, cls, ident, attrs, nth_type, nth_child = "", [], "", [], None, None
+    tag, cls, ident, attrs = "", [], "", []
+    nth_type = nth_child = nth_last = None
+    first_child = False
+    not_class = None
     i = 0
     while i < len(part):
         c = part[i]
-        if c == ".":
+        if c in ".#":
             j = i + 1
             while j < len(part) and (part[j].isalnum() or part[j] in "-_"):
                 j += 1
-            cls.append(part[i + 1:j])
-            i = j
-        elif c == "#":
-            j = i + 1
-            while j < len(part) and (part[j].isalnum() or part[j] in "-_"):
-                j += 1
-            ident = part[i + 1:j]
-            i = j
+            if c == ".":
+                cls.append(part[i + 1:j])
+            else:
+                ident = part[i + 1:j]
+            i = j if j > i else i + 1
         elif c == "[":
             j = part.index("]", i)
             body = part[i + 1:j]
@@ -182,7 +183,7 @@ def parse_compound(part):
             i = j + 1
         elif c == ":":
             j = i + 1
-            while j < len(part) and part[j].isalpha():
+            while j < len(part) and (part[j].isalnum() or part[j] in "-_"):
                 j += 1
             pseudo = part[i + 1:j]
             arg = None
@@ -194,27 +195,39 @@ def parse_compound(part):
                 nth_type = int(arg)
             elif pseudo == "nth-child" and arg:
                 nth_child = int(arg)
-            i = j
+            elif pseudo == "nth-last-of-type" and arg:
+                nth_last = int(arg)
+            elif pseudo == "first-child":
+                first_child = True
+            elif pseudo == "not" and arg:
+                not_class = arg.strip().lstrip(".")
+            i = j if j > i else i + 1
         else:
             j = i
             while j < len(part) and (part[j].isalnum() or part[j] in "-_*"):
                 j += 1
             tag = part[i:j]
-            i = j
-    return tag, cls, ident, attrs, nth_type, nth_child
+            i = j if j > i else i + 1
+    return {
+        "tag": tag, "cls": cls, "id": ident, "attrs": attrs,
+        "nth_type": nth_type, "nth_child": nth_child, "nth_last": nth_last,
+        "first_child": first_child, "not_class": not_class,
+    }
 
 
 def element_matches(part, el):
-    tag, cls, ident, attrs, nth_type, nth_child = parse_compound(part)
-    if tag and tag != "*" and el.tag != tag:
+    c = parse_compound(part)
+    if c["tag"] and c["tag"] != "*" and el.tag != c["tag"]:
         return False
-    if ident and el.attr("id") != ident:
+    if c["id"] and el.attr("id") != c["id"]:
         return False
     have = el.attr("class").split()
-    for c in cls:
-        if c not in have:
+    for name in c["cls"]:
+        if name not in have:
             return False
-    for name, op, want in attrs:
+    if c["not_class"] and c["not_class"] in have:
+        return False
+    for name, op, want in c["attrs"]:
         got = el.attr(name)
         if not got:
             return False
@@ -231,22 +244,49 @@ def element_matches(part, el):
         if op == "~=" and want not in got.split():
             return False
     parent = el.parent
-    if parent is not None:
-        if nth_child:
-            if parent.children.index(el) != nth_child - 1:
-                return False
-        if nth_type:
-            seen = 0
-            for sib in parent.children:
-                if (not tag) or sib.tag == tag:
-                    seen += 1
-                    if sib is el:
-                        break
-            if seen != nth_type:
-                return False
-    elif nth_child or nth_type:
+    needs_sibling = c["nth_child"] or c["nth_type"] or c["nth_last"] or c["first_child"]
+    if parent is None:
+        return not needs_sibling
+    if c["first_child"] and parent.children.index(el) != 0:
         return False
+    if c["nth_child"] and parent.children.index(el) != c["nth_child"] - 1:
+        return False
+    if c["nth_type"]:
+        seen = 0
+        for sib in parent.children:
+            if (not c["tag"]) or sib.tag == c["tag"]:
+                seen += 1
+                if sib is el:
+                    break
+        if seen != c["nth_type"]:
+            return False
+    if c["nth_last"]:
+        seen = 0
+        for sib in reversed(parent.children):
+            if (not c["tag"]) or sib.tag == c["tag"]:
+                seen += 1
+                if sib is el:
+                    break
+        if seen != c["nth_last"]:
+            return False
     return True
+
+
+def split_top_level(sel):
+    out, depth, cur = [], 0, ""
+    for ch in sel:
+        if ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth -= 1
+        if ch == "," and depth == 0:
+            out.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    if cur.strip():
+        out.append(cur)
+    return out
 
 
 def descendants(el):
@@ -262,6 +302,16 @@ def descendants(el):
 def select(root, sel):
     """supports descendant chains, `>` child steps, classes, ids, [attr op value] and
     :nth-of-type / :nth-child -- the subset the crawl engine implements"""
+    if "," in sel:
+        out, seen = [], set()
+        for part in split_top_level(sel):
+            for el in select(root, part.strip()):
+                if id(el) not in seen:
+                    seen.add(id(el))
+                    out.append(el)
+        order = {id(el): i for i, el in enumerate(descendants(root))}
+        out.sort(key=lambda e: order.get(id(e), 0))
+        return out
     tokens = [t for t in sel.replace(">", " > ").split() if t]
     cur = [root]
     child_step = False
@@ -270,10 +320,16 @@ def select(root, sel):
             child_step = True
             continue
         nxt = []
+        seen = set()
         for base in cur:
             pool = list(base.children) if child_step else descendants(base)
             for el in pool:
-                if element_matches(token, el) and el not in nxt:
+                # identity, never `el in nxt`: Node has a parent back-reference, so value
+                # comparison recurses forever on a cycle
+                if id(el) in seen:
+                    continue
+                if element_matches(token, el):
+                    seen.add(id(el))
                     nxt.append(el)
         cur = nxt
         child_step = False
@@ -440,6 +496,26 @@ def main():
                     print("FAIL selector %s :: %r -> %d (want %d)" % (name, sel, got, want))
                     ok = False
         print("sample selector cases:", sel_cases)
+
+        # selector semantics that both engines must agree on, on one fixed document
+        doc = parse("<html><body>"
+                    "<div id='a' class='box hot'><p class='t'>one</p><p class='t two'>two</p></div>"
+                    "<div id='b' class='box'><span data-k='x'>three</span></div>"
+                    "<ul><li>a</li><li>b</li><li>c</li></ul></body></html>")
+        sem = [
+            ("div", 2), ("div.box", 2), (".box.hot", 1), ("div#b span", 1),
+            ("div > p", 2), ("div p.two", 1), (":not(.box)", 9),
+            ("li:nth-of-type(2)", 1), ("li:nth-child(3)", 1),
+            ("div:nth-last-of-type(1)", 1), ("li:first-child", 1),
+            ("span[data-k]", 1), ("span[data-k=x]", 1), ("span[data-k^='x']", 1),
+            ("div.box, ul", 3),
+        ]
+        for sel, want in sem:
+            got = len(select(doc, sel))
+            if got != want:
+                print("FAIL semantics %r -> %d (want %d)" % (sel, got, want))
+                ok = False
+        print("selector semantics cases:", len(sem))
 
         # DETAIL drill alignment: a second pass must not re-visit rows, and the detail
         # column must stay index-aligned with the source column it drilled
