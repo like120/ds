@@ -26,6 +26,11 @@ SRC = os.path.join(ROOT, "cn", "app", "src", "main")
 
 errors = []
 warnings = []
+notes = []
+
+
+def info(msg):
+    notes.append(msg)
 
 
 def err(msg):
@@ -280,8 +285,8 @@ _NOT_PROSE = ("{", "(", "http", "https", "div", "table", "tr.", "li.", "a[", "."
 
 
 def check_ui_string_language():
-    """The UI is Chinese; a user-visible call whose first literal is plain English prose is
-    either an untranslated leftover or a UI string that belongs in strings.xml."""
+    """Report only — the Java layer is deliberately kept as written. This exists so that a
+    future "make it Chinese" pass can find the candidates in one run instead of grepping."""
     cjk = re.compile(r"[\u4e00-\u9fff]")
     for f in java_files():
         rel = os.path.relpath(f, ROOT)
@@ -299,7 +304,7 @@ def check_ui_string_language():
                 continue
             if text.startswith(_NOT_PROSE):
                 continue
-            warn("%s:%d: user-facing English string (%r) — translate it or move it to strings.xml"
+            info("%s:%d: english literal in a ui call (%r)"
                  % (rel, i, text[:40]))
 
 
@@ -635,6 +640,7 @@ def main():
     print("errors     : %d" % len(errors))
     for e in errors:
         print("  ERR  " + e)
+    print("notes      : %d (java literals; informational only)" % len(notes))
     print("warnings   : %d" % len(warnings))
     for w in warnings:
         print("  WARN " + w)

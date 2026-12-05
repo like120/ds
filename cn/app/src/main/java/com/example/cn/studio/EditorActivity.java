@@ -36,7 +36,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * 流程编辑器 —— 拖步骤、改参数、运行的地方。
+ * GRAPH STUDIO — the visual pipeline editor.
  *
  * <p>Palette chips append nodes, the canvas supports tap-to-select / long-press-to-drag /
  * pinch zoom, and the inspector builds typed fields from each node type's declared schema.
@@ -73,7 +73,7 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
         graph = id == null || store == null ? null : store.load(id);
         if (graph == null) {
             graph = com.example.cn.crawler.SampleLibrary.blank();
-            RunLog.warn("studio", "没找到这个流程，先给一份空白的");
+            RunLog.warn("studio", "graph not found, starting from template");
         }
         b.edCanvas.setListener(this);
         b.edCanvas.setGraph(graph);
@@ -84,12 +84,12 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
         if (focusLast && !graph.nodes.isEmpty()) {
             selectNode(graph.nodes.get(graph.nodes.size() - 1));
             b.edCanvas.focusSelected();
-            RunLog.info("studio", "已经定位到刚从网页上加进来的那一步");
+            RunLog.info("studio", "focusing the node pushed from the live scope");
         } else {
             selectNode(graph.nodes.isEmpty() ? null : graph.nodes.get(0));
         }
         refreshHeader();
-        RunLog.sys("studio", "正在编辑「" + graph.name + "」 · " + graph.nodes.size() + " 步");
+        RunLog.sys("studio", "editing \"" + graph.name + "\" · " + graph.nodes.size() + " nodes");
     }
 
     private void wireChrome() {
@@ -98,7 +98,7 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
         b.edRun.setOnClickListener(v -> execute());
         b.edFit.setOnClickListener(v -> {
             b.edCanvas.resetView();
-            RunLog.info("studio", "步骤已重新排好位置");
+            RunLog.info("studio", "nodes re-flowed to grid");
         });
         b.edZoom.setOnClickListener(v -> b.edCanvas.zoomBy(1.25f));
         b.edAdd.setOnClickListener(v -> addNodePicker());
@@ -122,14 +122,14 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
         b.edConsoleToggle.setOnClickListener(v -> {
             boolean hiding = b.edConsole.getVisibility() == View.VISIBLE;
             b.edConsole.setVisibility(hiding ? View.GONE : View.VISIBLE);
-            b.edConsoleToggle.setText(hiding ? "展开" : "收起");
+            b.edConsoleToggle.setText(hiding ? "SHOW" : "HIDE");
         });
         b.edTitle.setOnClickListener(v -> renameGraph());
     }
 
     private void refreshHeader() {
         b.edTitle.setText(graph.name);
-        b.edSub.setText(graph.nodes.size() + " 步 · " + (dirty ? "未保存" : "已保存")
+        b.edSub.setText(graph.nodes.size() + " nodes · " + (dirty ? "unsaved" : "saved")
                 + " · " + Fmt.clip(graph.startUrlResolved(), 34));
     }
 
@@ -154,7 +154,7 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
                 selectNode(n);
                 dirty = true;
                 refreshHeader();
-                RunLog.info("studio", "加了一步「" + t.title + "」 · 现在共 " + graph.nodes.size() + " 步");
+                RunLog.info("studio", "appended " + t.title + " · " + graph.nodes.size() + " nodes");
             });
             b.edPalette.addView(pb.getRoot());
         }
@@ -198,7 +198,7 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
             titles[i] = cat.get(i).title + "  ·  " + cat.get(i).blurb;
         }
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                .setTitle("加一个步骤")
+                .setTitle(R.string.d_append_node)
                 .setItems(titles, (d, which) -> {
                     GraphNode n = graph.add(cat.get(which).key);
                     b.edCanvas.setGraph(graph);
@@ -216,7 +216,7 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
         selected = n;
         b.edInspector.removeAllViews();
         if (n == null) {
-            b.edInspectTitle.setText("这一步的设置");
+            b.edInspectTitle.setText(R.string.h_inspector);
             b.edNodeType.setText("—");
             addInfoRow("先在左边的流程图上点一个步骤，这里就能改它。");
             return;
@@ -359,7 +359,7 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
                     n.extra.put("passes", value);
                     touched();
                 }, null);
-                addField("PAUSE (MS)", Integer.toString(n.waitMs), value -> {
+                addField("滑完停多久（毫秒）", Integer.toString(n.waitMs), value -> {
                     n.waitMs = parseInt(value, n.waitMs);
                     touched();
                 }, null);
@@ -464,7 +464,7 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
         selectNode(graph.nodes.isEmpty() ? null : graph.nodes.get(0));
         dirty = true;
         refreshHeader();
-        RunLog.warn("studio", "删掉一步 · 还剩 " + graph.nodes.size() + " 步");
+        RunLog.warn("studio", "node removed · " + graph.nodes.size() + " left");
     }
 
     private void rebuild() {
@@ -621,13 +621,13 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
             return;
         }
         if (graph.nodes.isEmpty()) {
-            RunLog.warn("studio", "流程里一步都没有，存不了");
+            RunLog.warn("studio", "cannot save an empty pipeline");
             return;
         }
         store.save(graph);
         dirty = false;
         refreshHeader();
-        RunLog.ok("studio", "已保存「" + graph.name + "」 · " + graph.nodes.size() + " 步");
+        RunLog.ok("studio", "saved \"" + graph.name + "\" · " + graph.nodes.size() + " nodes");
     }
 
     private void renameGraph() {
@@ -640,9 +640,9 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
         wrap.setPadding(dp(18), dp(6), dp(18), 0);
         wrap.addView(et);
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                .setTitle("给流程起个名字")
+                .setTitle(R.string.d_pipeline_name)
                 .setView(wrap)
-                .setPositiveButton("改名", (d, w) -> {
+                .setPositiveButton(R.string.d_rename, (d, w) -> {
                     graph.name = et.getText().toString().trim();
                     dirty = true;
                     refreshHeader();
@@ -652,22 +652,22 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
 
     private void execute() {
         if (RunService.get().isRunning()) {
-            RunLog.warn("studio", "已经有一个抓取在跑了");
+            RunLog.warn("studio", "a crawl is already in flight");
             return;
         }
         if (graph.nodes.isEmpty()) {
-            RunLog.warn("studio", "还没有步骤可以跑");
+            RunLog.warn("studio", "nothing to execute");
             return;
         }
         save();
         b.edCanvas.clearStatus();
         if (Backend.webview()) {
             com.example.cn.ui.web.BrowserActivity.runPipeline(this, graph);
-            RunLog.sys("studio", "交给浏览器模式去跑");
+            RunLog.sys("studio", "handed off to rendered webview runner");
         } else {
             RunService.get().start(graph.copy(), null, false);
         }
-        RunLog.ok("studio", "用" + Backend.label() + "开始跑");
+        RunLog.ok("studio", "executing on " + Backend.mode().toUpperCase(Locale.US) + " backend");
     }
 
     private final RunService.Observer observer = new RunService.Observer() {
@@ -694,7 +694,7 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
         public void onFinished(com.example.cn.data.RunRecord record) {
             b.edCanvas.setRunning(null);
             b.edCanvas.clearStatus();
-            RunLog.sys("studio", "这次运行 " + record.id + " " + record.status + " · 用时 "
+            RunLog.sys("studio", "run " + record.id + " " + record.status + " in "
                     + Fmt.ms(record.durationMs()));
         }
     };
@@ -704,7 +704,7 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
         RunService.get().unobserve(observer);
         if (dirty && store != null && !graph.nodes.isEmpty()) {
             store.save(graph);
-            RunLog.debug("studio", "退出时已自动保存");
+            RunLog.debug("studio", "auto-saved on exit");
         }
         super.onDestroy();
     }
@@ -715,14 +715,14 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
     public void onSelect(GraphNode node) {
         selectNode(node);
         if (node != null) {
-            RunLog.debug("studio", "选中了「" + GraphNode.meta(node.type).title + "」这一步");
+            RunLog.debug("studio", "selected " + node.type + " (" + node.id + ")");
         }
     }
 
     @Override
     public void onMoved(GraphNode node) {
         dirty = true;
-        RunLog.debug("studio", "移动了这一步 " + node.id
+        RunLog.debug("studio", "moved " + node.id
                 + String.format(Locale.US, " → (%.0f, %.0f)", node.x, node.y));
     }
 

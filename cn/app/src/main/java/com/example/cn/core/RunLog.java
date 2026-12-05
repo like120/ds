@@ -20,16 +20,16 @@ import java.util.Locale;
 public final class RunLog {
 
     public enum Level {
-        TRACE("细节", 0x44596B),
-        DEBUG("调试", 0x6A8399),
-        INFO("信息", 0x22D3EE),
-        OK("成功", 0x2EE6A8),
-        NET("网络", 0x3B82F6),
-        DATA("数据", 0x9BE22D),
-        PICK("点选", 0xFF2D95),
-        WARN("注意", 0xFFB020),
-        ERROR("出错", 0xFF4D6D),
-        SYS("系统", 0x8B5CF6);
+        TRACE("TRC", 0x44596B),
+        DEBUG("DBG", 0x6A8399),
+        INFO("INF", 0x22D3EE),
+        OK("OK ", 0x2EE6A8),
+        NET("NET", 0x3B82F6),
+        DATA("DAT", 0x9BE22D),
+        PICK("SEL", 0xFF2D95),
+        WARN("WRN", 0xFFB020),
+        ERROR("ERR", 0xFF4D6D),
+        SYS("SYS", 0x8B5CF6);
 
         public final String badge;
         public final int color;

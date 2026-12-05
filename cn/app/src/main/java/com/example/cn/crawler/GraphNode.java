@@ -159,21 +159,21 @@ public final class GraphNode {
         CATALOG.add(new Type(T_NAVIGATE, "打开网页", "globe", 0x22D3EE,
                 "先打开一个网址，后面的步骤都在这个页面上做", "url", "waitMs"));
         CATALOG.add(new Type(T_WAIT, "等一等", "timer", 0x6A8399,
-                "停一会儿，等网页加载完（或等某个元素出现）", "waitMs", "ready"));
+                "停一会儿，等网页加载完，或者等某个元素出现", "waitMs", "ready"));
         CATALOG.add(new Type(T_SELECT, "找列表", "target", 0xFF2D95,
-                "按选择器把页面上的一批元素圈出来（比如所有商品卡片）", "selector", "field", "maxItems"));
+                "按选择器把页面上的一批元素圈出来", "selector", "field", "maxItems"));
         CATALOG.add(new Type(T_EXTRACT, "抓数据", "layers", 0x9BE22D,
                 "从每个匹配到的元素里取文字 / HTML / 属性，存成一列",
                 "selector", "template", "field", "mode"));
         CATALOG.add(new Type(T_ATTR, "取链接", "link", 0x3B82F6,
                 "只取某个属性，比如链接 href、图片地址 src", "selector", "attr", "field"));
         CATALOG.add(new Type(T_PAGINATE, "翻页", "loop", 0xFFB020,
-                "自动点“下一页”，或者按页码地址一页页翻下去", "next", "maxPages", "urlTemplate"));
+                "自动点“下一页”，或者按页码地址一页页翻", "next", "maxPages", "urlTemplate"));
         CATALOG.add(new Type(T_DETAIL, "进详情页", "scope", 0x8B5CF6,
                 "把每行里的链接挨个打开，进去再抓更细的内容",
                 "column", "selector", "template", "field"));
         CATALOG.add(new Type(T_SCROLL, "往下滚", "chevron", 0x2EE6A8,
-                "模拟手指往下滑，把“滑到才加载”的内容逼出来", "passes", "waitMs"));
+                "模拟手指往下滑，把滑到才加载的内容逼出来", "passes", "waitMs"));
         CATALOG.add(new Type(T_CLICK, "点一下", "bolt", 0xFF7A1A,
                 "点页面上的东西：标签页、加载更多、关弹窗", "selector", "index"));
         CATALOG.add(new Type(T_INPUT, "输入文字", "cmd", 0x22D3EE,

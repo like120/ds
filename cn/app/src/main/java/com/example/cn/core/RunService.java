@@ -131,7 +131,7 @@ public final class RunService {
      */
     public synchronized boolean start(Graph graph, CrawlWebView webView, boolean preferWebView) {
         if (running) {
-            RunLog.warn("runner", "已经有一个抓取在跑了");
+            RunLog.warn("runner", "a crawl is already in flight");
             return false;
         }
         running = true;
@@ -145,10 +145,10 @@ public final class RunService {
             @Override
             public PageSession newSession(boolean prefer) {
                 if (web && visible != null) {
-                    RunLog.sys("runner", "页面加载方式：浏览器（真实渲染）");
+                    RunLog.sys("runner", "page session = webview (rendered)");
                     return new WebViewSession(visible);
                 }
-                RunLog.sys("runner", "页面加载方式：极速（直接下载源码）");
+                RunLog.sys("runner", "page session = headless http+dom");
                 return new HeadlessSession();
             }
 
@@ -238,7 +238,7 @@ public final class RunService {
             try {
                 runner.run();
             } catch (Throwable t) {
-                RunLog.error("runner", "出错了：" + t);
+                RunLog.error("runner", "fatal: " + t);
             } finally {
                 running = false;
                 stopForegroundService();

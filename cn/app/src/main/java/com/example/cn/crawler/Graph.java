@@ -20,7 +20,7 @@ public final class Graph {
 
     public Graph() {
         this.id = "g" + Long.toString(System.currentTimeMillis(), 36);
-        this.name = "新建的流程";
+        this.name = "untitled pipeline";
         this.updatedAt = System.currentTimeMillis();
     }
 

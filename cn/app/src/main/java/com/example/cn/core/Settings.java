@@ -83,7 +83,7 @@ public final class Settings {
             prefs.edit().clear().apply();
         }
         Backend.set(Backend.HEADLESS);
-        RunLog.sys("settings", "设置已恢复默认");
+        RunLog.sys("settings", "preferences reset to defaults");
     }
 
     public static String describe() {

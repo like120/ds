@@ -11,7 +11,7 @@ public final class SampleLibrary {
 
     public static Graph blank() {
         Graph g = new Graph();
-        g.name = "untitled pipeline";
+        g.name = "新建的流程";
         g.startUrl = "https://news.ycombinator.com/";
         GraphNode nav = g.add(GraphNode.T_NAVIGATE);
         nav.url = g.startUrl;

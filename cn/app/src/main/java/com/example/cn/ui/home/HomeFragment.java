@@ -56,7 +56,7 @@ public class HomeFragment extends Fragment {
     private final RunService.Observer observer = new RunService.Observer() {
         @Override
         public void onStarted(Graph graph, RunRecord record) {
-            b.tvActiveStatus.setText("运行中");
+            b.tvActiveStatus.setText(R.string.st_running);
             b.tvActiveStatus.setBackgroundResource(R.drawable.bg_tag_amber);
             b.tvActiveStatus.setTextColor(0xFFFFB020);
             b.progressActive.setProgress(0);
@@ -123,20 +123,20 @@ public class HomeFragment extends Fragment {
     }
 
     private void wireMetrics() {
-        b.metricPages.metricLabel.setText("页面");
-        b.metricPages.metricValue.setText("0");
+        b.metricPages.metricLabel.setText(R.string.m_pages);
+        b.metricPages.metricValue.setText(R.string.m_zero);
         b.metricPages.metricRail.setBackgroundColor(0xFF22D3EE);
         sparkPages = b.metricPages.metricSpark;
         sparkPages.setColor(0xFF22D3EE);
 
-        b.metricRows.metricLabel.setText("行数");
-        b.metricRows.metricValue.setText("0");
+        b.metricRows.metricLabel.setText(R.string.m_rows);
+        b.metricRows.metricValue.setText(R.string.m_zero);
         b.metricRows.metricRail.setBackgroundColor(0xFF2EE6A8);
         sparkRows = b.metricRows.metricSpark;
         sparkRows.setColor(0xFF2EE6A8);
 
-        b.metricReq.metricLabel.setText("请求");
-        b.metricReq.metricValue.setText("0");
+        b.metricReq.metricLabel.setText(R.string.m_reqs);
+        b.metricReq.metricValue.setText(R.string.m_zero);
         b.metricReq.metricRail.setBackgroundColor(0xFFFF2D95);
         sparkReqs = b.metricReq.metricSpark;
         sparkReqs.setColor(0xFFFF2D95);
@@ -150,7 +150,7 @@ public class HomeFragment extends Fragment {
             public void onOpen(Graph g) {
                 activeGraphId = g.id;
                 b.tvActiveName.setText(g.name);
-                b.tvActiveNodes.setText(g.nodes.size() + " NODES");
+                b.tvActiveNodes.setText(g.nodes.size() + getString(R.string.n_nodes_suffix));
                 b.tvActiveFlow.setText(g.summary());
                 b.tvActiveUrl.setText(g.startUrlResolved());
             }
@@ -213,7 +213,7 @@ public class HomeFragment extends Fragment {
         });
         b.btnAbort.setOnClickListener(v -> {
             RunService.get().abort();
-            b.tvActiveStatus.setText("正在停");
+            b.tvActiveStatus.setText(R.string.st_aborting);
             b.tvActiveStatus.setBackgroundResource(R.drawable.bg_tag_red);
             b.tvActiveStatus.setTextColor(0xFFFF4D6D);
         });
@@ -240,21 +240,21 @@ public class HomeFragment extends Fragment {
 
     private void execute(Graph g) {
         if (RunService.get().isRunning()) {
-            b.tvActiveStatus.setText("忙");
-            RunLog.warn("deck", "已经有一个抓取在跑了 · 先停掉它");
+            b.tvActiveStatus.setText(R.string.st_busy);
+            RunLog.warn("deck", "crawl already in flight · abort first");
             return;
         }
         if (g.nodes.isEmpty()) {
-            b.tvActiveStatus.setText("空");
-            RunLog.warn("deck", "这个流程里没有步骤 · 去编辑器里加");
+            b.tvActiveStatus.setText(R.string.st_empty);
+            RunLog.warn("deck", "pipeline has no nodes · open the studio");
             return;
         }
         b.progressActive.setProgress(0);
-        b.tvActiveStatus.setText("运行中");
+        b.tvActiveStatus.setText(R.string.st_running);
         pulseTopology(g.startUrlResolved());
         if (Backend.webview()) {
             com.example.cn.ui.web.BrowserActivity.runPipeline(requireContext(), g);
-            b.tvActiveStatus.setText("浏览器模式");
+            b.tvActiveStatus.setText(R.string.st_webview);
         } else {
             RunService.get().start(g, null, false);
         }
@@ -296,13 +296,13 @@ public class HomeFragment extends Fragment {
         if (g != null) {
             activeGraphId = g.id;
             b.tvActiveName.setText(g.name);
-            b.tvActiveNodes.setText(g.nodes.size() + " NODES");
+            b.tvActiveNodes.setText(g.nodes.size() + getString(R.string.n_nodes_suffix));
             b.tvActiveFlow.setText(g.summary());
             b.tvActiveUrl.setText(g.startUrlResolved());
-            b.tvActiveStatus.setText("就绪");
+            b.tvActiveStatus.setText(R.string.st_ready);
         }
-        b.tvTopoSub.setText(store == null ? "还没有数据" :
-                Math.max(3, store.all().size() + 2) + " 个网站 · 实时");
+        b.tvTopoSub.setText(store == null ? getString(R.string.ui_dash) :
+                Math.max(3, store.all().size() + 2) + getString(R.string.n_hosts_live));
         b.topology.setHosts(store == null ? new ArrayList<>() : store.recentDomains(6));
         b.topology.setRunning(true);
         refreshDrawerStats();
@@ -346,7 +346,7 @@ public class HomeFragment extends Fragment {
         b.meterHealth.setColor(health > 0.7f ? 0xFF2EE6A8 : health > 0.4f ? 0xFFFFB020 : 0xFFFF4D6D);
         b.tvHealth.setText(Math.round(health * 100) + "% OK");
         b.tvHealth.setTextColor(health > 0.7f ? 0xFF2EE6A8 : 0xFFFFB020);
-        b.badgeUptime.setText("运行 " + Fmt.num(runs));
+        b.badgeUptime.setText(getString(R.string.n_runs_count, runs));
     }
 
     @Override
@@ -432,9 +432,9 @@ public class HomeFragment extends Fragment {
                         ? R.drawable.bg_circle_dot
                         : "aborted".equals(last.status) ? R.drawable.bg_dot_amber : R.drawable.bg_dot_red);
             } else {
-                h.meta2.setText("还没跑过");
+                h.meta2.setText(R.string.e_never_run);
                 h.meta3.setText(g.startUrlResolved());
-                h.state.setText("未运行");
+                h.state.setText(R.string.st_new);
                 h.state.setTextColor(0xFF6A8399);
                 h.dot.setBackgroundResource(R.drawable.bg_circle_dot);
             }

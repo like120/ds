@@ -51,14 +51,14 @@ public final class WebViewSession implements PageSession {
                 public void onLoaded(String u, String title) {
                     // restore the host observer (live scope progress bar) instead of nuking it
                     web.setNavObserver(previous);
-                    RunLog.ok("page", "已渲染 · " + (title == null ? u : title));
+                    RunLog.ok("page", "rendered · " + (title == null ? u : title));
                     finishNavigate();
                 }
 
                 @Override
                 public void onFailed(String u, String reason) {
                     web.setNavObserver(previous);
-                    RunLog.error("page", "打开失败 · " + reason);
+                    RunLog.error("page", "failed · " + reason);
                     finishNavigate();
                 }
             });
@@ -223,7 +223,7 @@ public final class WebViewSession implements PageSession {
             web.stopLoading();
         });
         finishNavigate();
-        RunLog.debug("session", "浏览器会话已关闭");
+        RunLog.debug("session", "webview session closed");
     }
 
     public String snapshotTitle() {

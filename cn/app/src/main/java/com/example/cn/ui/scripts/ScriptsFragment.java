@@ -56,7 +56,7 @@ public class ScriptsFragment extends Fragment {
             }
             String json = arr.toString();
             b.scJson.setText(pretty(json));
-            RunLog.ok("scripts", "导出了 " + arr.length() + " 个流程 · 共 " + json.length() + " 字节");
+            RunLog.ok("scripts", "exported " + arr.length() + " pipelines · " + json.length() + " bytes");
             share(json);
         });
         b.scImport.setOnClickListener(v -> importDialog());
@@ -68,7 +68,7 @@ public class ScriptsFragment extends Fragment {
             Graph g = SampleLibrary.hackerNews();
             g.id = "g" + Long.toString(System.currentTimeMillis(), 36);
             store.save(g);
-            RunLog.ok("scripts", "装好了示例流程 · 新增 " + (store.all().size() - before) + " 个");
+            RunLog.ok("scripts", "sample installed · " + (store.all().size() - before) + " new");
             refresh();
         });
         buildReference();
@@ -102,18 +102,18 @@ public class ScriptsFragment extends Fragment {
         wrap.setPadding(dp(16), dp(8), dp(16), 0);
         wrap.addView(et);
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-                .setTitle("导入流程 JSON")
+                .setTitle(R.string.d_import_json)
                 .setView(wrap)
-                .setPositiveButton("导入", (d, w) -> {
+                .setPositiveButton(R.string.d_import_go, (d, w) -> {
                     String id = store.importJson(et.getText().toString());
                     if (id == null) {
-                        RunLog.error("scripts", "导入失败：JSON 格式不对");
+                        RunLog.error("scripts", "import rejected · malformed json");
                         return;
                     }
-                    RunLog.ok("scripts", "流程已导入，编号 " + id);
+                    RunLog.ok("scripts", "pipeline imported as " + id);
                     refresh();
                 })
-                .setNegativeButton("取消", null)
+                .setNegativeButton(R.string.d_cancel, null)
                 .show();
     }
 
@@ -131,7 +131,7 @@ public class ScriptsFragment extends Fragment {
             i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivity(android.content.Intent.createChooser(i, "share pipelines"));
         } catch (Exception e) {
-            RunLog.error("scripts", "分享失败：" + e.getMessage());
+            RunLog.error("scripts", "share failed: " + e.getMessage());
         }
     }
 
@@ -175,7 +175,7 @@ public class ScriptsFragment extends Fragment {
                 + "{{el:h2 a|href}}    子元素的某个属性\n"
                 + "{{var:name}}        流程里存过的变量\n"
                 + "{{row:0}}           前面某一行已经抓到的内容\n\n"
-                + "在浏览器模式下还能用这几个现成的检查：\n"
+                + "浏览器模式下还能用这几个现成的检查：\n"
                 + "__meta   网页标题、地址、高度、链接数\n"
                 + "__links  页面上所有链接\n"
                 + "__jsonld 网页里的 JSON-LD 数据";

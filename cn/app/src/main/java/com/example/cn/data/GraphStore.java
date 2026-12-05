@@ -53,7 +53,7 @@ public final class GraphStore {
         }
         for (File f : fs) {
             if (f.delete()) {
-                RunLog.debug("store", "清掉过期文件 " + f.getName());
+                RunLog.debug("store", "removed stale " + f.getName());
             }
         }
     }
@@ -76,10 +76,10 @@ public final class GraphStore {
         g.updatedAt = System.currentTimeMillis();
         try {
             write(new File(graphsDir, g.id + ".json"), g.toJson().toString());
-            RunLog.debug("store", "已保存流程 " + g.name + " (" + g.nodes.size() + " 步）");
+            RunLog.debug("store", "saved graph " + g.name + " (" + g.nodes.size() + " nodes)");
             return true;
         } catch (Exception e) {
-            RunLog.error("store", "保存流程失败：" + e.getMessage());
+            RunLog.error("store", "save graph failed: " + e.getMessage());
             return false;
         }
     }
@@ -87,7 +87,7 @@ public final class GraphStore {
     public void delete(Graph g) {
         File f = new File(graphsDir, g.id + ".json");
         if (f.exists() && f.delete()) {
-            RunLog.debug("store", "已删除流程 " + g.name);
+            RunLog.debug("store", "deleted graph " + g.name);
         }
     }
 
@@ -119,7 +119,7 @@ public final class GraphStore {
     public Graph duplicate(Graph src) {
         Graph g = src.copy();
         g.id = "g" + Long.toString(System.currentTimeMillis(), 36);
-        g.name = src.name + " 副本";
+        g.name = src.name + " copy";
         save(g);
         return g;
     }
@@ -138,7 +138,7 @@ public final class GraphStore {
             g.id = "g" + Long.toString(System.currentTimeMillis() + samples.indexOf(g), 36);
             save(g);
         }
-        RunLog.sys("store", "装好了 " + samples.size() + " 个示例流程");
+        RunLog.sys("store", "installed " + samples.size() + " sample pipelines");
     }
 
     public String importJson(String json) {
@@ -170,7 +170,7 @@ public final class GraphStore {
             }
         }
         if (dropped > 0) {
-            RunLog.debug("store", "超出保留数量，清掉 " + dropped + " 条旧记录");
+            RunLog.debug("store", "retention: dropped " + dropped + " old run record(s)");
         }
     }
 
@@ -182,7 +182,7 @@ public final class GraphStore {
             write(new File(runsDir, r.id + ".json"), r.toJson().toString());
             trimRuns();
         } catch (Exception e) {
-            RunLog.warn("store", "保存运行记录失败：" + e.getMessage());
+            RunLog.warn("store", "run save failed: " + e.getMessage());
         }
     }
 
@@ -268,7 +268,7 @@ public final class GraphStore {
                 }
             }
         }
-        RunLog.info("store", "运行记录已清空 · " + n + " 条");
+        RunLog.info("store", "run archive cleared · " + n + " record(s)");
         return n;
     }
 
@@ -277,10 +277,10 @@ public final class GraphStore {
             File f = new File(exportDir, "run-" + r.id + ".csv");
             // BOM: spreadsheet apps need it to read utf-8 crawls (cjk titles etc.)
             write(f, "\ufeff" + r.toCsv());
-            RunLog.ok("store", "CSV 已导出 · " + f.getName());
+            RunLog.ok("store", "csv exported · " + f.getName());
             return f;
         } catch (Exception e) {
-            RunLog.error("store", "CSV 导出失败：" + e.getMessage());
+            RunLog.error("store", "csv export failed: " + e.getMessage());
             return null;
         }
     }

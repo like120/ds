@@ -58,8 +58,8 @@ public class RunDetailActivity extends AppCompatActivity {
         record = store == null || id == null ? null : store.run(id);
         b.rdBack.setOnClickListener(v -> finish());
         if (record == null) {
-            b.rdTitle.setText("找不到这次运行");
-            RunLog.warn("report", "找不到这次运行 " + id);
+            b.rdTitle.setText(R.string.e_run_missing);
+            RunLog.warn("report", "missing run " + id);
             return;
         }
         bindHeader();
@@ -118,7 +118,7 @@ public class RunDetailActivity extends AppCompatActivity {
         List<String> cols = new ArrayList<>(record.preview.keySet());
         if (cols.isEmpty()) {
             TextView tv = new TextView(this);
-            tv.setText("这次没有抓到表格形式的数据");
+            tv.setText(R.string.e_no_table);
             tv.setTextColor(0xFF44596B);
             tv.setTextSize(9.5f);
             b.rdTable.setVisibility(View.GONE);
@@ -185,7 +185,7 @@ public class RunDetailActivity extends AppCompatActivity {
         b.rdTimings.removeAllViews();
         if (record.timings.isEmpty()) {
             TextView tv = new TextView(this);
-            tv.setText("没有记录每步耗时");
+            tv.setText(R.string.e_no_timings);
             tv.setTextColor(0xFF44596B);
             tv.setTextSize(9f);
             b.rdTimings.addView(tv);
@@ -210,9 +210,8 @@ public class RunDetailActivity extends AppCompatActivity {
             b.rdTimings.addView(tb.getRoot());
         }
         TextView footer = new TextView(this);
-        footer.setText("命中 " + record.selectorMatches + " 个元素 · "
-                + record.scriptRuns + " 次脚本 · 共 "
-                + Fmt.bytes(record.bytes));
+        footer.setText(getString(R.string.f_timing_footer, record.selectorMatches,
+                record.scriptRuns, Fmt.bytes(record.bytes)));
         footer.setTextSize(8.5f);
         footer.setTextColor(0xFF6A8399);
         footer.setTypeface(Typeface.MONOSPACE);
@@ -255,12 +254,12 @@ public class RunDetailActivity extends AppCompatActivity {
     private void export(boolean json) {
         File f = json ? store.writeJson(record) : store.writeCsv(record);
         if (f == null) {
-            RunLog.error("report", "导出失败");
+            RunLog.error("report", "export failed");
             return;
         }
-        RunLog.ok("report", "已写入 " + f.getAbsolutePath());
+        RunLog.ok("report", "wrote " + f.getAbsolutePath());
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                .setTitle("导出完成")
+                .setTitle(R.string.d_export_ready)
                 .setMessage(f.getName() + "\n\n" + Fmt.bytes(f.length()) + " · "
                         + exportRows() + "\n\n"
                         + (record.exportSampled
@@ -268,8 +267,8 @@ public class RunDetailActivity extends AppCompatActivity {
                         + com.example.cn.data.RunRecord.PREVIEW_ROWS + " rows/column"
                         : "full dataset included")
                         + "\n" + f.getAbsolutePath())
-                .setPositiveButton("分享", (d, w) -> shareFile(f))
-                .setNegativeButton("关闭", null)
+                .setPositiveButton(R.string.d_share, (d, w) -> shareFile(f))
+                .setNegativeButton(R.string.d_close, null)
                 .show();
     }
 
@@ -290,7 +289,7 @@ public class RunDetailActivity extends AppCompatActivity {
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivity(Intent.createChooser(i, "share export"));
         } catch (Exception e) {
-            RunLog.error("report", "分享失败：" + e.getMessage());
+            RunLog.error("report", "share failed: " + e.getMessage());
         }
     }
 

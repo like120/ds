@@ -101,8 +101,8 @@ public class GalleryFragment extends Fragment {
         if (graphs.isEmpty()) {
             preview = null;
             b.gvPreview.setGraph(null);
-            b.gvPvName.setText("— 还没有流程 —");
-            b.gvPvFlow.setText("点“新建流程”开始");
+            b.gvPvName.setText(R.string.h_gallery_empty);
+            b.gvPvFlow.setText(R.string.g_gallery_hint);
             return;
         }
         if (preview == null) {
@@ -126,7 +126,7 @@ public class GalleryFragment extends Fragment {
         g.name = "pipeline " + (store.all().size() + 1);
         g.id = "g" + Long.toString(System.currentTimeMillis(), 36);
         store.save(g);
-        RunLog.ok("library", "新建了「" + g.name + "」");
+        RunLog.ok("library", "created \"" + g.name + "\"");
         reload();
         EditorActivity.open(requireContext(), g.id);
     }
@@ -203,12 +203,12 @@ public class GalleryFragment extends Fragment {
                                 (d, which) -> {
                                     if (which == 0) {
                                         Graph copy = store.duplicate(g);
-                                        RunLog.ok("library", "复制成了「" + copy.name + "」");
+                                        RunLog.ok("library", "duplicated as \"" + copy.name + "\"");
                                         reload();
                                     } else if (which == 1) {
                                         store.delete(g);
                                         preview = null;
-                                        RunLog.warn("library", "删掉了「" + g.name + "」");
+                                        RunLog.warn("library", "deleted \"" + g.name + "\"");
                                         reload();
                                     } else {
                                         new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
@@ -216,7 +216,7 @@ public class GalleryFragment extends Fragment {
                                                 .setMessage(g.summary() + "\n\nstart: "
                                                         + g.startUrlResolved()
                                                         + "\nid: " + g.id)
-                                                .setPositiveButton("关闭", null)
+                                                .setPositiveButton(R.string.d_close, null)
                                                 .show();
                                     }
                                 })

@@ -94,7 +94,7 @@ public class WallActivity extends AppCompatActivity {
         bindGraph();
         bindAggregate();
         b.wallMap.setRunning(true);
-        RunLog.sys("wall", "大屏已就绪");
+        RunLog.sys("wall", "operations wall online");
     }
 
     private void hideSystemBars() {
@@ -107,7 +107,7 @@ public class WallActivity extends AppCompatActivity {
 
     private void bindGraph() {
         if (graph == null) {
-            b.wallPipeline.setText("没选流程");
+            b.wallPipeline.setText(R.string.wall_no_pipeline);
             b.wallSource.setText("—");
             return;
         }
@@ -141,9 +141,9 @@ public class WallActivity extends AppCompatActivity {
             return;
         }
         org.json.JSONObject agg = store.aggregate();
-        b.wallM1.setText("页面 " + agg.optInt("pages"));
-        b.wallM2.setText("行数 " + agg.optInt("rows"));
-        b.wallM3.setText("请求 " + agg.optInt("requests"));
+        b.wallM1.setText(getString(R.string.n_pages_count, agg.optInt("pages")));
+        b.wallM2.setText(getString(R.string.n_rows_count, agg.optInt("rows")));
+        b.wallM3.setText(getString(R.string.n_req_count, agg.optInt("requests")));
         int runs = agg.optInt("runs");
         int errors = agg.optInt("errors");
         float health = runs == 0 ? 0.82f : Math.max(0.15f, 1f - (float) errors / Math.max(1, runs * 3));
@@ -154,19 +154,19 @@ public class WallActivity extends AppCompatActivity {
 
     private void startRun() {
         if (graph == null) {
-            b.wallStatus.setText("还没选流程");
+            b.wallStatus.setText(R.string.wall_no_selection);
             return;
         }
         if (RunService.get().isRunning()) {
-            b.wallStatus.setText("已经有一个在跑了");
+            b.wallStatus.setText(R.string.wall_in_flight);
             return;
         }
         if (Backend.webview()) {
-            b.wallStatus.setText("浏览器模式要开普通窗口看");
-            RunLog.warn("wall", "浏览器模式需要看得见的网页，请到编辑器里跑");
+            b.wallStatus.setText(R.string.wall_need_window);
+            RunLog.warn("wall", "webview backend drives a visible page; run from the studio");
             return;
         }
-        b.wallStatus.setText("正在跑");
+        b.wallStatus.setText(R.string.st_running_lower);
         b.wallGraph.clearStatus();
         RunService.get().start(graph.copy(), null, false);
     }
@@ -174,7 +174,7 @@ public class WallActivity extends AppCompatActivity {
     private final RunService.Observer observer = new RunService.Observer() {
         @Override
         public void onStarted(Graph g, RunRecord record) {
-            b.wallStatus.setText("这次运行 " + record.id);
+            b.wallStatus.setText(getString(R.string.n_runs_prefix) + record.id);
             b.wallStatus.setTextColor(0xFF22D3EE);
             b.wallMap.pulse(com.example.cn.net.HttpFetcher.domain(g.startUrlResolved()));
         }
@@ -201,8 +201,8 @@ public class WallActivity extends AppCompatActivity {
 
         @Override
         public void onProgress(int done, int total, String message, int rowsNow, int pages) {
-            b.wallM1.setText("页面 " + pages);
-            b.wallM2.setText("行数 " + rowsNow);
+            b.wallM1.setText(getString(R.string.n_pages_count, pages));
+            b.wallM2.setText(getString(R.string.n_rows_count, rowsNow));
             rows = rowsNow;
         }
 

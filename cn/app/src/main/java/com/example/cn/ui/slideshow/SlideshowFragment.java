@@ -59,18 +59,18 @@ public class SlideshowFragment extends Fragment {
     }
 
     private void bindMetrics() {
-        b.tpMetricRuns.metricLabel.setText("运行次数");
-        b.tpMetricRuns.metricValue.setText("0");
+        b.tpMetricRuns.metricLabel.setText(R.string.m_runs);
+        b.tpMetricRuns.metricValue.setText(R.string.m_zero);
         b.tpMetricRuns.metricSpark.install(new float[]{0.2f, 0.5f, 0.35f, 0.7f, 0.55f, 0.85f});
         b.tpMetricRuns.metricSpark.setColor(0xFF22D3EE);
 
-        b.tpMetricRows.metricLabel.setText("行数");
-        b.tpMetricRows.metricValue.setText("0");
+        b.tpMetricRows.metricLabel.setText(R.string.m_rows);
+        b.tpMetricRows.metricValue.setText(R.string.m_zero);
         b.tpMetricRows.metricSpark.install(new float[]{0.3f, 0.4f, 0.6f, 0.5f, 0.8f, 0.95f});
         b.tpMetricRows.metricSpark.setColor(0xFF2EE6A8);
 
-        b.tpMetricBytes.metricLabel.setText("流量");
-        b.tpMetricBytes.metricValue.setText("0");
+        b.tpMetricBytes.metricLabel.setText(R.string.m_traffic);
+        b.tpMetricBytes.metricValue.setText(R.string.m_zero);
         b.tpMetricBytes.metricSpark.install(new float[]{0.15f, 0.35f, 0.45f, 0.4f, 0.65f, 0.7f});
         b.tpMetricBytes.metricSpark.setColor(0xFFFF2D95);
 
@@ -94,7 +94,7 @@ public class SlideshowFragment extends Fragment {
             }
         }
         if (dist.isEmpty()) {
-            addEmpty(b.tpDistribution, "还没有流程");
+            addEmpty(b.tpDistribution, "no graphs authored yet");
             return;
         }
         int max = 1;
@@ -123,7 +123,7 @@ public class SlideshowFragment extends Fragment {
             }
         }
         if (domains.isEmpty()) {
-            addEmpty(b.tpDomains, "还没有运行记录");
+            addEmpty(b.tpDomains, "no runs recorded yet");
             return;
         }
         int max = 1;
@@ -158,7 +158,7 @@ public class SlideshowFragment extends Fragment {
         b.tpThroughput.install(seed);
         b.tpThroughput.setColor(0xFF2EE6A8);
         b.tpThroughputLabel.setText(String.format(Locale.US,
-                "最快 %.2f 行/秒 · 平均 %.2f 行/秒 · 共 %d 次运行",
+                "peak %.2f rows/s · avg %.2f rows/s · %d runs",
                 best, runs.isEmpty() ? 0 : avg(runs), runs.size()));
     }
 

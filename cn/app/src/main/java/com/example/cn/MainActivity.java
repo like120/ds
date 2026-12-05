@@ -40,23 +40,23 @@ public class MainActivity extends AppCompatActivity {
     private AppBarConfiguration appBar;
     private final Handler clock = new Handler(Looper.getMainLooper());
     private long bootAt;
-    private String lastTick = "一切空闲 · 随时可以开始";
+    private String lastTick = "fabric idle · agents ready";
 
     private final RunService.Observer observer = new RunService.Observer() {
         @Override
         public void onStarted(com.example.cn.crawler.Graph graph, com.example.cn.data.RunRecord record) {
-            setTicker("开始跑 " + record.id + " · " + Fmt.clip(graph.name, 34), 0xFF22D3EE);
+            setTicker("run " + record.id + " · " + Fmt.clip(graph.name, 34) + " · started", 0xFF22D3EE);
         }
 
         @Override
         public void onProgress(int done, int total, String message, int rows, int pages) {
-            setTicker("第 " + done + "/" + total + " 步 · " + Fmt.clip(message, 26)
+            setTicker("node " + done + "/" + total + " · " + Fmt.clip(message, 26)
                     + " · rows=" + rows + " · pages=" + pages, 0xFF2EE6A8);
         }
 
         @Override
         public void onFinished(com.example.cn.data.RunRecord record) {
-            setTicker("运行 " + record.id + " · " + com.example.cn.core.Status.label(record.status)
+            setTicker("run " + record.id + " · " + record.status.toUpperCase(Locale.US)
                             + " · " + record.rows + " rows · " + Fmt.ms(record.durationMs()),
                     record.errors > 0 ? 0xFFFFB020 : 0xFF2EE6A8);
             refreshDrawerStats();
@@ -101,19 +101,19 @@ public class MainActivity extends AppCompatActivity {
         nav.addOnDestinationChangedListener((controller, destination, args) -> {
             int id = destination.getId();
             if (id == R.id.nav_home) {
-                b.brandSub.setText(getString(R.string.deck_subtitle));
+                b.brandSub.setText(R.string.deck_subtitle);
             } else if (id == R.id.nav_live) {
-                b.brandSub.setText("取点浏览器 · 在网页上点选");
+                b.brandSub.setText(R.string.sub_live);
             } else if (id == R.id.nav_gallery) {
-                b.brandSub.setText("流程编辑器 · 拖步骤搭流程");
+                b.brandSub.setText(R.string.sub_studio);
             } else if (id == R.id.nav_runs) {
-                b.brandSub.setText("运行记录 · 导出表格");
+                b.brandSub.setText(R.string.sub_runs);
             } else if (id == R.id.nav_scripts) {
-                b.brandSub.setText("脚本库 · 导入导出流程");
+                b.brandSub.setText(R.string.sub_scripts);
             } else if (id == R.id.nav_slideshow) {
-                b.brandSub.setText("统计 · 所有运行合起来看");
+                b.brandSub.setText(R.string.sub_stats);
             } else if (id == R.id.nav_settings) {
-                b.brandSub.setText("设置 · 抓取方式与上限");
+                b.brandSub.setText(R.string.sub_settings);
             }
         });
 
@@ -142,7 +142,7 @@ public class MainActivity extends AppCompatActivity {
             Backend.toggle();
             com.example.cn.core.Settings.setBackend(Backend.mode());
             refreshBackendPill();
-            setTicker("抓取方式已切换成" + Backend.label(),
+            setTicker("crawl backend switched to " + Backend.mode().toUpperCase(Locale.US),
                     0xFF9BE22D);
         });
 
@@ -152,7 +152,7 @@ public class MainActivity extends AppCompatActivity {
         refreshBackendPill();
         refreshDrawerStats();
         handleIntent(getIntent());
-        RunLog.sys("shell", "操作台就绪");
+        RunLog.sys("shell", "command deck ready");
     }
 
     @Override
@@ -167,14 +167,14 @@ public class MainActivity extends AppCompatActivity {
         }
         String url = intent.getData().toString();
         if (url.startsWith("http")) {
-            RunLog.net("shell", "外部链接 → 取点浏览器 · " + Fmt.clip(url, 90));
+            RunLog.net("shell", "external url → live scope · " + Fmt.clip(url, 90));
             BrowserActivity.open(this, url);
         }
     }
 
     private void refreshBackendPill() {
         boolean web = Backend.webview();
-        b.pillBackend.setText(Backend.label());
+        b.pillBackend.setText(web ? R.string.settings_backend_webview : R.string.settings_backend_headless);
         b.pillBackend.setBackgroundResource(web ? R.drawable.bg_tag_rose : R.drawable.bg_tag_mint);
         b.pillBackend.setTextColor(web ? 0xFFFF2D95 : 0xFF2EE6A8);
     }
@@ -201,8 +201,8 @@ public class MainActivity extends AppCompatActivity {
         if (requestCode == 41) {
             boolean granted = grantResults.length > 0
                     && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
-            RunLog.info("shell", granted ? "已开启抓取通知"
-                    : "没开通知 · 进度只在应用里看");
+            RunLog.info("shell", granted ? "crawl notifications enabled"
+                    : "crawl notifications declined · progress stays in-app");
         }
     }
 
@@ -266,13 +266,13 @@ public class MainActivity extends AppCompatActivity {
         if (target[0] != null) {
             name.setText(target[0].name);
             url.setText(target[0].startUrlResolved());
-            meta.setText(target[0].nodes.size() + " 步 · " + target[0].summary());
+            meta.setText(target[0].nodes.size() + " nodes · " + target[0].summary());
         }
-        backendTv.setText(Backend.label());
+        backendTv.setText(Backend.mode().toUpperCase(Locale.US));
         backendRow.setOnClickListener(view -> {
             Backend.toggle();
             com.example.cn.core.Settings.setBackend(Backend.mode());
-            backendTv.setText(Backend.label());
+            backendTv.setText(Backend.mode().toUpperCase(Locale.US));
             refreshBackendPill();
         });
 
@@ -284,11 +284,11 @@ public class MainActivity extends AppCompatActivity {
         v.findViewById(R.id.run_sheet_start).setOnClickListener(view -> {
             d.dismiss();
             if (target[0] == null) {
-                setTicker("还没有可用的流程", 0xFFFF4D6D);
+                setTicker("no pipeline available", 0xFFFF4D6D);
                 return;
             }
             if (RunService.get().isRunning()) {
-                setTicker("已经有一个抓取在跑了", 0xFFFFB020);
+                setTicker("a crawl is already running", 0xFFFFB020);
                 return;
             }
             if (Backend.webview()) {
@@ -307,7 +307,7 @@ public class MainActivity extends AppCompatActivity {
         d.setContentView(v);
         v.findViewById(R.id.ov_clear_log).setOnClickListener(view -> {
             RunLog.clear();
-            setTicker("日志已清空", 0xFF6A8399);
+            setTicker("event log cleared", 0xFF6A8399);
             d.dismiss();
         });
         v.findViewById(R.id.ov_settings).setOnClickListener(view -> {
@@ -335,14 +335,11 @@ public class MainActivity extends AppCompatActivity {
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.about_title)
                 .setMessage(getString(R.string.about_body) + "\n\n"
-                        + "· 用手机浏览器打开网页，在网页上用点的地方点一下，就能抓到那块数据\n"
-                        + "· 抓到的东西可以一步步串成流程，以后一键重跑\n"
-                        + "· 想抓的网页里有脚本、要滚动加载，就切到浏览器模式\n"
-                        + "· 结果能导出成表格（CSV）或 JSON，也能直接分享\n\n"
-                        + getString(R.string.about_privacy) + "\n"
-                        + getString(R.string.about_hint) + "\n\n"
-                        + "当前抓取方式：" + Backend.label())
-                .setPositiveButton(getString(R.string.ui_close), null)
+                        + getString(R.string.about_lines) + "\n\n"
+                        + getString(R.string.about_tail)
+                        + (Backend.webview() ? getString(R.string.settings_backend_webview)
+                        : getString(R.string.settings_backend_headless)))
+                .setPositiveButton(R.string.d_close, null)
                 .show();
     }
 

@@ -29,8 +29,8 @@ public final class App extends Application {
         RunService.get().bind(this);
         store = new GraphStore(this);
         store.seedSamplesIfEmpty();
-        RunLog.sys("boot", "应用启动 · 抓取方式=" + Backend.mode()
-                + " · 流程数=" + store.all().size());
+        RunLog.sys("boot", "SIGNAL/DECK online · backend=" + Backend.mode()
+                + " · graphs=" + store.all().size());
         pruneTmpArtifacts();
     }
 
@@ -45,7 +45,7 @@ public final class App extends Application {
         }
         for (java.io.File f : files) {
             if (f.delete()) {
-                RunLog.debug("boot", "清掉了过期的导出文件 " + f.getName());
+                RunLog.debug("boot", "removed stale export " + f.getName());
             }
         }
     }

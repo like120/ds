@@ -407,9 +407,9 @@ public class NodeGraphView extends View {
     private void drawEmpty(Canvas canvas) {
         pText.setTextSize(dp(12));
         pText.setColor(C_DIM);
-        canvas.drawText("还没有流程", dp(20), dp(40), pText);
+        canvas.drawText("NO PIPELINE", dp(20), dp(40), pText);
         pSub.setTextSize(dp(10));
-        canvas.drawText("点左边的步骤清单加一步", dp(20), dp(58), pSub);
+        canvas.drawText("tap the palette to append a node", dp(20), dp(58), pSub);
     }
 
     private void drawEdges(Canvas canvas) {
@@ -544,7 +544,7 @@ public class NodeGraphView extends View {
     private void drawHud(Canvas canvas) {
         pSub.setColor(0xFF44596B);
         pSub.setTextSize(dp(8.5f));
-        String hud = String.format(Locale.US, "缩放 %.2fx  ·  %d 步  ·  画布 %dx%d",
+        String hud = String.format(Locale.US, "ZOOM %.2fx  ·  %d NODES  ·  CANVAS %dx%d",
                 scale, graph == null ? 0 : graph.nodes.size(),
                 1200 / (int) Math.max(1, Math.round(dp(1))),
                 1800 / (int) Math.max(1, Math.round(dp(1))));
@@ -555,7 +555,7 @@ public class NodeGraphView extends View {
             int idx = 0;
             for (GraphNode n : graph.nodes) {
                 if (n.id.equals(selectedId)) {
-                    path = "第 " + String.format(Locale.US, "%02d", idx + 1) + " 步 / " + com.example.cn.crawler.GraphNode.meta(n.type).title;
+                    path = "NODE " + String.format(Locale.US, "%02d", idx + 1) + " / " + n.type.toUpperCase(Locale.US);
                     break;
                 }
                 idx++;

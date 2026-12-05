@@ -2,7 +2,6 @@ package com.example.cn.crawler;
 
 import com.example.cn.core.Fmt;
 import com.example.cn.core.RunLog;
-import com.example.cn.core.Status;
 import com.example.cn.data.RunRecord;
 import com.example.cn.net.HttpFetcher;
 
@@ -123,8 +122,8 @@ public final class GraphRunner {
         int drop = col.values.size() - ctx.maxRows;
         col.values.subList(ctx.maxRows, col.values.size()).clear();
         ctx.skipped += drop;
-        RunLog.warn("engine", "「" + col.field + "」这一列到上限了 · 少收了 " + drop
-                + " 行（上限 " + ctx.maxRows + ")");
+        RunLog.warn("engine", "row cap reached on \"" + col.field + "\" · dropped " + drop
+                + " rows (limit " + ctx.maxRows + ")");
     }
 
     public void abort() {
@@ -136,7 +135,7 @@ public final class GraphRunner {
         // crawl thread is mid-navigation, and a torn-down webview/http client throws out of
         // the in-flight node. The loop checks the flag between nodes and run() closes the
         // session exactly once in its finally block.
-        RunLog.warn("engine", "收到停止指令 · 当前这步做完就停");
+        RunLog.warn("engine", "abort requested — stopping after the current step");
         if (sink != null) {
             try {
                 sink.onAbortRequested();
@@ -153,13 +152,13 @@ public final class GraphRunner {
 
     public void run() {
         RunLog.resetCrawlLog();
-        RunLog.sys("engine", "═══ 开始运行 " + record.id + " · " + Fmt.clip(graph.name, 40)
-                + " · 抓取方式=" + com.example.cn.core.Backend.label(record.backend) + " · 步骤数=" + graph.nodes.size());
-        RunLog.sys("engine", "起始网址 " + graph.startUrlResolved());
+        RunLog.sys("engine", "═══ run " + record.id + " · " + Fmt.clip(graph.name, 40)
+                + " · backend=" + record.backend + " · nodes=" + graph.nodes.size());
+        RunLog.sys("engine", "start " + graph.startUrlResolved());
         try {
             session = backend.newSession(preferWebView);
             if (session == null) {
-                fail("没有可用的网页加载方式");
+                fail("no page backend available");
                 return;
             }
             execute(graph);
@@ -181,7 +180,7 @@ public final class GraphRunner {
     private void execute(Graph graph) {
         List<GraphNode> nodes = graph.nodes;
         if (nodes.isEmpty()) {
-            fail("流程里一步都没有");
+            fail("pipeline has no nodes");
             return;
         }
         int i = 0;
@@ -194,8 +193,8 @@ public final class GraphRunner {
             if (aborted.get() || budget++ > HARD_NODE_BUDGET
                     || budgetPages > pageBudget || loopHops > pageBudget) {
                 if (!aborted.get()) {
-                    RunLog.warn("engine", "达到总上限 · 步骤=" + budget
-                            + " 翻页=" + loopHops + " 下载=" + budgetPages
+                    RunLog.warn("engine", "budget exhausted · nodes=" + budget
+                            + " hops=" + loopHops + " fetched=" + budgetPages
                             + " budget=" + pageBudget);
                 }
                 break;
@@ -238,7 +237,7 @@ public final class GraphRunner {
                 sink.onNodeDone(n, i, timing);
                 sink.onProgress(i + 1, nodes.size(), n.label, ctx.rowCount(), ctx.pages);
             }
-            RunLog.ok("node", "  ↳ 用时 " + timing.elapsedMs + " 毫秒 · 命中 " + timing.matches + " 个 · "
+            RunLog.ok("node", "  ↳ " + timing.elapsedMs + "ms · " + timing.matches + " match · "
                     + "rows=" + ctx.rowCount() + " · pages=" + ctx.pages);
             if (aborted.get()) {
                 record.status = "aborted";
@@ -250,9 +249,9 @@ public final class GraphRunner {
                 i++;
             }
         }
-        RunLog.sys("engine", "流程跑完，总用时 "
-                + (System.currentTimeMillis() - loopStart) + " 毫秒 · 翻页=" + loopHops
-                + " · 下载页面=" + budgetPages);
+        RunLog.sys("engine", "pipeline complete in "
+                + (System.currentTimeMillis() - loopStart) + "ms · loopHops=" + loopHops
+                + " · fetchedPages=" + budgetPages);
         if ("running".equals(record.status) || record.status == null) {
             record.status = "ok";
         }
@@ -300,7 +299,7 @@ public final class GraphRunner {
             case GraphNode.T_COND:
                 return doCond(n, index);
             default:
-                RunLog.warn("node", "不认识的步骤类型 " + n.type);
+                RunLog.warn("node", "unknown node type " + n.type);
                 return -1;
         }
     }
@@ -312,7 +311,7 @@ public final class GraphRunner {
         navigate(url);
         ctx.pages++;
         budgetPages++;
-        n.extra.put("__note", "已加载 " + Fmt.clip(liveUrl, 60));
+        n.extra.put("__note", "loaded " + Fmt.clip(liveUrl, 60));
         return -1;
     }
 
@@ -334,12 +333,12 @@ public final class GraphRunner {
             ctx.bytes = session.observedBytes();
         }
         if (!ok) {
-            throw new IllegalStateException("打开网页超时：" + Fmt.clip(url, 70));
+            throw new IllegalStateException("navigation timeout: " + Fmt.clip(url, 70));
         }
         if (backend != null) {
             backend.scrollPreview();
         }
-        RunLog.net("page", "当前页面 " + Fmt.clip(liveUrl, 110));
+        RunLog.net("page", "at " + Fmt.clip(liveUrl, 110));
     }
 
     private int doWait(GraphNode n) {
@@ -355,17 +354,17 @@ public final class GraphRunner {
                 }
                 sleep(220);
             }
-            RunLog.info("wait", "等到了「" + ready + "」→ 出现 " + found + " 个");
+            RunLog.info("wait", "ready \"" + ready + "\" → " + found + " node(s)");
             n.extra.put("__note", "ready " + found);
             if (found == 0 && !n.optional) {
-                RunLog.warn("wait", "要等的元素一直没出现，先往下走");
+                RunLog.warn("wait", "ready selector never appeared, continuing");
             }
             return -1;
         }
         final CountDownLatch latch = new CountDownLatch(1);
         session.waitReady(ms, latch::countDown);
         awaitLatch(latch, ms + 8000L);
-        n.extra.put("__note", "等了 " + ms + "ms");
+        n.extra.put("__note", "waited " + ms + "ms");
         return -1;
     }
 
@@ -373,7 +372,7 @@ public final class GraphRunner {
         String selector = n.selector == null ? "" : n.selector.trim();
         if (selector.isEmpty()) {
             selector = "body";
-            RunLog.warn("select", "没填选择器，先拿整个页面试试");
+            RunLog.warn("select", "no selector set, probing document body");
         }
         int count = awaitCount(selector, 8000);
         ctx.selectorMatches += count;
@@ -387,12 +386,12 @@ public final class GraphRunner {
         col.values.addAll(preview);
         ctx.vars.put("rowSelector", selector);
         ctx.vars.put("rowCount", Integer.toString(count));
-        RunLog.data("select", selector + " → 命中 " + count + " 个，先取 " + preview.size() + " 条看看");
+        RunLog.data("select", selector + " → " + count + " elements, captured " + preview.size());
         if (backend != null) {
             backend.highlight(selector);
         }
         if (count == 0 && !n.optional) {
-            throw new IllegalStateException("选择器一个都没选中：" + selector);
+            throw new IllegalStateException("selector matched nothing: " + selector);
         }
         n.extra.put("__note", count + " matches");
         if (sink != null) {
@@ -423,10 +422,10 @@ public final class GraphRunner {
             col.values.addAll(values);
         }
         enforceRowCap(col);
-        RunLog.data("extract", field + " ← " + selector + " · " + values.size() + " 个值"
+        RunLog.data("extract", field + " ← " + selector + " · " + values.size() + " values"
                 + (values.isEmpty() ? "" : " · e.g. \"" + Fmt.clip(values.get(0), 54) + "\""));
         if (values.isEmpty() && !n.optional) {
-            RunLog.warn("extract", "「" + field + "」这一列没取到值");
+            RunLog.warn("extract", "no values for " + field);
         }
         n.extra.put("__note", values.size() + " values");
         if (backend != null) {
@@ -443,7 +442,7 @@ public final class GraphRunner {
         String attr = n.get("attr", "href");
         String field = n.get("field", "attr" + index);
         if (selector.isEmpty()) {
-            throw new IllegalArgumentException("“取链接”这一步没填选择器");
+            throw new IllegalArgumentException("attr node without a selector");
         }
         int limit = n.maxItems <= 0 ? 200 : Math.min(n.maxItems, 400);
         final CountDownLatch latch = new CountDownLatch(1);
@@ -471,11 +470,11 @@ public final class GraphRunner {
         col.values.addAll(out);
         enforceRowCap(col);
         ctx.selectorMatches += out.size();
-        RunLog.data("attr", field + " ← @" + attr + " · " + out.size() + " 个值"
+        RunLog.data("attr", field + " ← @" + attr + " · " + out.size() + " values"
                 + (out.isEmpty() ? "" : " · e.g. " + Fmt.clip(out.get(0), 54)));
         n.extra.put("__note", out.size() + " @" + attr);
         if (out.isEmpty() && !n.optional) {
-            RunLog.warn("attr", "没取到 @" + attr + " 的值");
+            RunLog.warn("attr", "no values for @" + attr);
         }
         if (sink != null) {
             sink.onRow(ctx.rowCount());
@@ -486,7 +485,7 @@ public final class GraphRunner {
     private int doPaginate(GraphNode n, int index) {
         String next = n.get("next", n.selector);
         if (next == null || next.trim().isEmpty()) {
-            throw new IllegalArgumentException("“翻页”这一步没填“下一页”的选择器");
+            throw new IllegalArgumentException("paginate node without a next selector");
         }
         int maxPages;
         try {
@@ -498,23 +497,23 @@ public final class GraphRunner {
         int cycles = Integer.parseInt(ctx.vars.getOrDefault(loopKey, "0"));
         maxPages = Math.max(1, Math.min(maxPages, pageBudget));
         if (cycles >= maxPages) {
-            RunLog.info("pager", "翻页到上限了（" + cycles + "/" + maxPages + "）");
+            RunLog.info("pager", "page budget reached (" + cycles + "/" + maxPages + ")");
             return -1;
         }
         String url = resolveNext(next.trim(), n);
         if (url == null || url.isEmpty()) {
-            RunLog.info("pager", "翻了 " + cycles + " 页后找不到下一页了");
+            RunLog.info("pager", "no next page found after " + cycles + " hop(s)");
             return -1;
         }
         if (ctx.visited.contains(stripHash(url))) {
-            RunLog.warn("pager", "下一页的地址刚才已经抓过，停下来：" + Fmt.clip(url, 70));
+            RunLog.warn("pager", "next url already visited, stopping: " + Fmt.clip(url, 70));
             return -1;
         }
         ctx.vars.put(loopKey, Integer.toString(cycles + 1));
         ctx.vars.put("__nextUrl", url);
         loopHops++;
         n.extra.put("__note", "hop " + (cycles + 1) + "/" + maxPages + " → " + Fmt.clip(url, 44));
-        RunLog.info("pager", "↻ 第 " + (cycles + 1) + "/" + maxPages + " 页 → " + Fmt.clip(url, 90));
+        RunLog.info("pager", "↻ hop " + (cycles + 1) + "/" + maxPages + " → " + Fmt.clip(url, 90));
         // jump back to the first page-loading node
         return firstPageNodeIndex(index);
     }
@@ -570,7 +569,7 @@ public final class GraphRunner {
         String selector = n.get("selector", "");
         String field = n.get("field", "detail");
         if (column.isEmpty()) {
-            throw new IllegalArgumentException("“进详情页”要先选一列链接");
+            throw new IllegalArgumentException("detail node needs a column to drill into");
         }
         RunContext.Column src = null;
         for (RunContext.Column c : ctx.columns) {
@@ -580,7 +579,7 @@ public final class GraphRunner {
             }
         }
         if (src == null || src.values.isEmpty()) {
-            RunLog.warn("detail", "「" + column + "」这一列没有数据，跳过");
+            RunLog.warn("detail", "no rows in column \"" + column + "\", skipping drill");
             return -1;
         }
         // maxItems unset (0) used to truncate the drill to zero pages; fall back to a sane
@@ -590,12 +589,12 @@ public final class GraphRunner {
         int from = drilled == null ? 0 : drilled.values.size();
         int limit = Math.max(0, Math.min(Math.min(want, src.values.size() - from), 8));
         if (limit == 0) {
-            RunLog.info("detail", "「" + column + "」已经进过详情页了（"
-                    + from + " 行）");
+            RunLog.info("detail", "column \"" + column + "\" already drilled ("
+                    + from + " row(s))");
             return -1;
         }
         String returnUrl = liveUrl;
-        RunLog.info("detail", "从「" + column + "」这一列挑 " + limit + " 行进详情页"
+        RunLog.info("detail", "drilling " + limit + " page(s) from column \"" + column + "\""
                 + (from == 0 ? "" : " starting at row " + (from + 1)));
         int done = 0;
         for (int k = 0; k < limit; k++) {
@@ -604,7 +603,7 @@ public final class GraphRunner {
             }
             int i = from + k;
             if (budgetPages >= pageBudget) {
-                RunLog.warn("detail", "到页面上限了，不再进详情页");
+                RunLog.warn("detail", "page budget reached, stopping drill");
                 break;
             }
             String url = HttpFetcher.resolve(liveUrl, src.values.get(i));
@@ -617,10 +616,10 @@ public final class GraphRunner {
                         ? "{{text}}" : n.template, 1, 8000);
                 String v = values.isEmpty() ? "" : values.get(0);
                 ctx.putRow(i, field, v);
-                RunLog.data("detail", "第 " + (i + 1) + " 行 · " + field + " = \"" + Fmt.clip(v, 48) + "\"");
+                RunLog.data("detail", "row " + (i + 1) + " · " + field + " = \"" + Fmt.clip(v, 48) + "\"");
                 done++;
             } catch (Exception e) {
-                RunLog.warn("detail", "第 " + (i + 1) + " 行失败了：" + e.getMessage());
+                RunLog.warn("detail", "row " + (i + 1) + " failed: " + e.getMessage());
             }
         }
         n.extra.put("__note", done + " details");
@@ -652,14 +651,14 @@ public final class GraphRunner {
         });
         sleep(180L * passes);
         n.extra.put("__note", passes + " passes");
-        RunLog.info("scroll", "往下滑了 " + passes + " 屏");
+        RunLog.info("scroll", "scrolled " + passes + " screen(s)");
         return -1;
     }
 
     private int doClick(GraphNode n) {
         String selector = n.selector;
         if (selector == null || selector.trim().isEmpty()) {
-            throw new IllegalArgumentException("“点一下”这一步没填选择器");
+            throw new IllegalArgumentException("click node without a selector");
         }
         int idx;
         try {
@@ -684,7 +683,7 @@ public final class GraphRunner {
         String text = n.get("text", "");
         boolean submit = n.flag("submit");
         if (selector == null || selector.trim().isEmpty()) {
-            throw new IllegalArgumentException("“输入文字”这一步没填选择器");
+            throw new IllegalArgumentException("input node without a selector");
         }
         final CountDownLatch latch = new CountDownLatch(1);
         session.evaluate("(function(){var s=window.__sdeck;return s&&s.typeInto("
@@ -693,8 +692,8 @@ public final class GraphRunner {
         awaitLatch(latch, 6000);
         session.waitReady(Math.max(900, n.waitMs), () -> {
         });
-        n.extra.put("__note", "输入了 " + Fmt.clip(text, 20));
-        RunLog.info("input", selector + " ← \"" + Fmt.clip(text, 40) + "\"" + (submit ? " 并提交" : ""));
+        n.extra.put("__note", "typed " + Fmt.clip(text, 20));
+        RunLog.info("input", selector + " ← \"" + Fmt.clip(text, 40) + "\"" + (submit ? " + submit" : ""));
         return -1;
     }
 
@@ -702,7 +701,7 @@ public final class GraphRunner {
         String script = n.get("script", "");
         String field = n.get("field", "script");
         if (script.isEmpty()) {
-            throw new IllegalArgumentException("“跑脚本”这一步没写代码");
+            throw new IllegalArgumentException("script node without code");
         }
         final CountDownLatch latch = new CountDownLatch(1);
         final String[] out = {""};
@@ -736,7 +735,7 @@ public final class GraphRunner {
             return -1;
         }
         if ("stop".equals(n.get("onFalse", "skip"))) {
-            RunLog.info("branch", "条件不满足，流程到此为止");
+            RunLog.info("branch", "condition failed, stopping pipeline");
             return graph.nodes.size();
         }
         return -1;
@@ -815,7 +814,7 @@ public final class GraphRunner {
         record.scriptRuns = ctx.scriptRuns;
         record.selectorMatches = ctx.selectorMatches;
         if (ctx.skipped > 0) {
-            String note = "到行数上限 · " + ctx.skipped + " 行被截断";
+            String note = "row cap · " + ctx.skipped + " row(s) truncated";
             record.note = record.note == null || record.note.isEmpty() ? note
                     : record.note + " · " + note;
             RunLog.warn("engine", note);
@@ -840,12 +839,12 @@ public final class GraphRunner {
         }
         record.exportSampled = !keepAll;
         if (!keepAll) {
-            RunLog.warn("export", "数据太多，导出不了全量（" + cells + " 个格子）· 每列只导 "
-                    + previewLimit + " 行");
+            RunLog.warn("export", "dataset too large for full export (" + cells + " cells) · sampled "
+                    + previewLimit + " rows per column");
         }
         record.log.addAll(RunLog.crawlLog().isEmpty() ? tailLines() : RunLog.crawlLog());
-        RunLog.sys("engine", "═══ 结束 · 状态=" + Status.label(record.status) + " 行数=" + record.rows
-                + " 页面=" + record.pages + " 用时 " + Fmt.ms(record.durationMs()));
+        RunLog.sys("engine", "═══ finished · status=" + record.status + " rows=" + record.rows
+                + " pages=" + record.pages + " in " + Fmt.ms(record.durationMs()));
         if (sink != null) {
             sink.onFinished(record);
         }
@@ -901,7 +900,7 @@ public final class GraphRunner {
                 }
                 return Boolean.parseBoolean(e);
             } catch (Exception ex) {
-                RunLog.warn("branch", "算不出这个条件：" + expr + " 原因：" + ex.getMessage());
+                RunLog.warn("branch", "cannot evaluate \"" + expr + "\": " + ex.getMessage());
                 return false;
             }
         }
