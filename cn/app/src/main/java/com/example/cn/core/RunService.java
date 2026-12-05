@@ -74,7 +74,7 @@ public final class RunService {
 
     private void startForegroundService() {
         if (app != null) {
-            startForegroundService();
+            CrawlService.start(app);
         }
     }
 

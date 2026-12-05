@@ -227,6 +227,34 @@ def check_foreground_service_permissions():
             err("AndroidManifest: foreground service without FOREGROUND_SERVICE permission")
 
 
+def check_self_recursion():
+    """a zero-argument private method that calls itself can never terminate on its own.
+
+    This catches the exact shape of a bug that crashes the app on the first crawl:
+    ``private void startForegroundService() { if (app != null) startForegroundService(); }``
+    """
+    import javalang
+    for f in java_files():
+        txt = open(f, encoding="utf-8").read()
+        try:
+            tree = javalang.parse.parse(txt)
+        except Exception:
+            continue
+        for _, method in tree.filter(javalang.tree.MethodDeclaration):
+            if method.parameters or method.body is None:
+                continue
+            plain = [s for s in method.body if not isinstance(s, javalang.tree.LocalVariableDeclaration)]
+            if len(plain) > 2:
+                continue
+            for _, call in method.filter(javalang.tree.MethodInvocation):
+                if call.member == method.name and not call.arguments \
+                        and call.qualifier in (None, "", method.name, "this"):
+                    warn("%s:%d: %s() calls itself with no arguments or exit condition "
+                         "(stack overflow on the first call)" % (os.path.basename(f),
+                                                                method.position.line, method.name))
+                    break
+
+
 def check_observer_lifecycle():
     for f in java_files():
         txt = open(f, encoding="utf-8").read()
@@ -240,6 +268,7 @@ def check_observer_lifecycle():
 def main():
     check_parse()
     check_observer_lifecycle()
+    check_self_recursion()
     check_foreground_service_permissions()
     check_layout_hygiene()
     check_manifest_classes()
