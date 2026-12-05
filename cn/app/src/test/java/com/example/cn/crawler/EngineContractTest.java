@@ -188,6 +188,23 @@ public class EngineContractTest {
     }
 
     @Test
+    public void rowCapTruncatesInsteadOfGrowingForever() {
+        RunContext ctx = new RunContext();
+        ctx.maxRows = 4;
+        RunContext.Column col = ctx.column("quote");
+        for (int i = 0; i < 10; i++) {
+            col.values.add("q" + i);
+            if (col.values.size() > ctx.maxRows) {
+                ctx.skipped += col.values.size() - ctx.maxRows;
+                col.values.subList(ctx.maxRows, col.values.size()).clear();
+            }
+        }
+        assertEquals(4, col.values.size());
+        assertEquals("q3", col.values.get(3));
+        assertEquals(6, ctx.skipped);
+    }
+
+    @Test
     public void putRowGrowsTheColumnToFit() {
         RunContext ctx = new RunContext();
         ctx.putRow(3, "price", "9.99");

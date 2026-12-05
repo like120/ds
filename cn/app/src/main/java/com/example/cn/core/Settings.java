@@ -22,6 +22,11 @@ public final class Settings {
     public static final String K_SCANLINES = "scanlines";
     public static final String K_LAST_SCOPE_URL = "last_scope_url";
 
+    /** defaults shared by the engine and the settings screen so both agree */
+    public static final int DEFAULT_MAX_PAGES = 60;
+    public static final int DEFAULT_MAX_ROWS = 2000;
+    public static final int DEFAULT_DELAY_MS = 250;
+
     private static SharedPreferences prefs;
 
     private Settings() {

@@ -43,6 +43,9 @@ public final class RunContext {
     public volatile boolean aborted;
     public String lastUrl = "";
 
+    /** hard cap on collected rows (from settings); 0 disables the cap */
+    public int maxRows = 5000;
+
     public Column column(String field) {
         for (Column c : columns) {
             if (c.field.equals(field)) {

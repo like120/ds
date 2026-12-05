@@ -132,7 +132,9 @@ settings. `GraphRunner` only sees `PageSession`, so both paths share extraction 
 
 ## 4. Execution guarantees
 
-* **Budgets**: ≤420 node executions, ≤60 fetched pages, ≤60 paginate hops per run.
+* **Budgets**: node executions, fetched pages, paginate hops (defaults 900 / 60 / 60, the page
+  budget comes from `SETTINGS → max pages`), plus a per-column row cap
+  (`SETTINGS → max rows`, default 2000) that truncates instead of growing without bound.
 * **Timeouts**: every page op awaited with a timeout; navigation 30 s.
 * **Dedupe**: a next-page url already visited stops the loop.
 * **Abort**: cooperative flag checked between nodes; the page session is closed so a blocked

@@ -42,18 +42,21 @@ public class SettingsFragment extends Fragment {
         b.stBackendHeadless.setOnClickListener(v -> choose(Backend.HEADLESS));
         b.stBackendWebview.setOnClickListener(v -> choose(Backend.WEBVIEW));
 
-        b.stMaxPages.setText(Integer.toString(Settings.num(Settings.K_MAX_PAGES, 60)));
-        b.stMaxRows.setText(Integer.toString(Settings.num(Settings.K_MAX_ROWS, 400)));
-        b.stDelay.setText(Integer.toString(Settings.num(Settings.K_DELAY, 250)));
+        b.stMaxPages.setText(Integer.toString(Settings.num(Settings.K_MAX_PAGES,
+                Settings.DEFAULT_MAX_PAGES)));
+        b.stMaxRows.setText(Integer.toString(Settings.num(Settings.K_MAX_ROWS,
+                Settings.DEFAULT_MAX_ROWS)));
+        b.stDelay.setText(Integer.toString(Settings.num(Settings.K_DELAY,
+                Settings.DEFAULT_DELAY_MS)));
         b.stKeepScreen.setChecked(Settings.flag(Settings.K_KEEP_SCREEN, true));
         b.stConsole.setChecked(Settings.flag(Settings.K_ADVANCED, true));
         b.stOverlay.setChecked(Settings.flag(Settings.K_HIGHLIGHT, true));
 
-        b.stMaxPages.setOnClickListener(v -> cycleLimit(Settings.K_MAX_PAGES, 60,
+        b.stMaxPages.setOnClickListener(v -> cycleLimit(Settings.K_MAX_PAGES, Settings.DEFAULT_MAX_PAGES,
                 new int[]{20, 60, 120, 300}));
-        b.stMaxRows.setOnClickListener(v -> cycleLimit(Settings.K_MAX_ROWS, 400,
+        b.stMaxRows.setOnClickListener(v -> cycleLimit(Settings.K_MAX_ROWS, Settings.DEFAULT_MAX_ROWS,
                 new int[]{100, 400, 1000, 2000}));
-        b.stDelay.setOnClickListener(v -> cycleLimit(Settings.K_DELAY, 250,
+        b.stDelay.setOnClickListener(v -> cycleLimit(Settings.K_DELAY, Settings.DEFAULT_DELAY_MS,
                 new int[]{0, 250, 600, 1200}));
         b.stKeepScreen.setOnCheckedChangeListener((v, c) -> Settings.put(Settings.K_KEEP_SCREEN, c));
         b.stConsole.setOnCheckedChangeListener((v, c) -> Settings.put(Settings.K_ADVANCED, c));

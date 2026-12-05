@@ -84,8 +84,16 @@ public final class GraphRunner {
     private int budgetPages;
     /** pages budget: from settings, clamped to the hard ceiling */
     private final int pageBudget = Math.max(2, Math.min(HARD_PAGE_CEILING,
-            com.example.cn.core.Settings.num(com.example.cn.core.Settings.K_MAX_PAGES, 60)));
+            com.example.cn.core.Settings.num(com.example.cn.core.Settings.K_MAX_PAGES,
+                    com.example.cn.core.Settings.DEFAULT_MAX_PAGES)));
     private int loopHops;
+
+    {
+        // honour the user's row ceiling (SETTINGS → max rows)
+        ctx.maxRows = Math.max(0, com.example.cn.core.Settings.num(
+                com.example.cn.core.Settings.K_MAX_ROWS,
+                com.example.cn.core.Settings.DEFAULT_MAX_ROWS));
+    }
 
     public GraphRunner(Graph graph, Backend backend, Sink sink, boolean preferWebView) {
         this.graph = graph;
@@ -105,6 +113,17 @@ public final class GraphRunner {
 
     public RunContext context() {
         return ctx;
+    }
+
+    private void enforceRowCap(RunContext.Column col) {
+        if (ctx.maxRows <= 0 || col.values.size() <= ctx.maxRows) {
+            return;
+        }
+        int drop = col.values.size() - ctx.maxRows;
+        col.values.subList(ctx.maxRows, col.values.size()).clear();
+        ctx.skipped += drop;
+        RunLog.warn("engine", "row cap reached on \"" + col.field + "\" · dropped " + drop
+                + " rows (limit " + ctx.maxRows + ")");
     }
 
     public void abort() {
@@ -301,7 +320,8 @@ public final class GraphRunner {
     }
 
     private void navigate(String url) {
-        int delay = com.example.cn.core.Settings.num(com.example.cn.core.Settings.K_DELAY, 250);
+        int delay = com.example.cn.core.Settings.num(com.example.cn.core.Settings.K_DELAY,
+                com.example.cn.core.Settings.DEFAULT_DELAY_MS);
         if (delay > 0 && budgetPages > 0) {
             sleep(Math.min(delay, 1500));
         }
@@ -405,6 +425,7 @@ public final class GraphRunner {
         } else {
             col.values.addAll(values);
         }
+        enforceRowCap(col);
         RunLog.data("extract", field + " ← " + selector + " · " + values.size() + " values"
                 + (values.isEmpty() ? "" : " · e.g. \"" + Fmt.clip(values.get(0), 54) + "\""));
         if (values.isEmpty() && !n.optional) {
@@ -451,6 +472,7 @@ public final class GraphRunner {
             col.values.clear();
         }
         col.values.addAll(out);
+        enforceRowCap(col);
         ctx.selectorMatches += out.size();
         RunLog.data("attr", field + " ← @" + attr + " · " + out.size() + " values"
                 + (out.isEmpty() ? "" : " · e.g. " + Fmt.clip(out.get(0), 54)));
