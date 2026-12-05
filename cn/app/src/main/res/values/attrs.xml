@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="PanelView">
+        <attr name="panelAccent" format="color" />
+        <attr name="panelRail" format="boolean" />
+        <attr name="panelRadius" format="dimension" />
+    </declare-styleable>
+
+    <declare-styleable name="TagView">
+        <attr name="tagColor" format="color" />
+        <attr name="tagText" format="string" />
+        <attr name="tagStyle">
+            <enum name="outline" value="0" />
+            <enum name="solid" value="1" />
+        </attr>
+    </declare-styleable>
+
+    <declare-styleable name="MeterView">
+        <attr name="meterColor" format="color" />
+        <attr name="meterValue" format="float" />
+        <attr name="meterSegments" format="integer" />
+    </declare-styleable>
+
+    <declare-styleable name="SparklineView">
+        <attr name="sparkColor" format="color" />
+    </declare-styleable>
+</resources>

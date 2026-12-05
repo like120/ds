@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_root"
+    android:orientation="vertical"
+    tools:context=".ui.live.LiveScopeFragment">
+
+    <!-- ═══════════ address bar ═══════════ -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="10dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="6dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_input"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="10dp"
+            android:paddingEnd="4dp">
+
+            <ImageView
+                android:layout_width="15dp"
+                android:layout_height="15dp"
+                android:src="@drawable/ic_globe"
+                app:tint="@color/neon_cyan" />
+
+            <EditText
+                android:id="@+id/et_url"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:background="@null"
+                android:fontFamily="monospace"
+                android:hint="@string/live_url_hint"
+                android:imeOptions="actionGo"
+                android:inputType="textUri"
+                android:maxLines="1"
+                android:selectAllOnFocus="true"
+                android:text="https://quotes.toscrape.com/"
+                android:textColor="@color/text_hi"
+                android:textColorHint="@color/text_dim"
+                android:textSize="11sp" />
+
+            <ImageButton
+                android:id="@+id/btn_go"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="go"
+                android:src="@drawable/ic_chevron"
+                app:tint="@color/neon_mint" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/progress_page"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:layout_marginTop="4dp"
+            android:progressDrawable="@drawable/bg_progress"
+            android:progress="0" />
+    </LinearLayout>
+
+    <!-- ═══════════ browser surface ═══════════ -->
+    <FrameLayout
+        android:id="@+id/surface"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="#FF0A1017">
+
+        <com.example.cn.webview.CrawlWebView
+            android:id="@+id/web"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <com.example.cn.ui.views.SelectorOverlay
+            android:id="@+id/overlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <LinearLayout
+            android:id="@+id/banner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:background="#E6070C13"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="14dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="8dp">
+
+            <View
+                android:id="@+id/banner_dot"
+                android:layout_width="5dp"
+                android:layout_height="5dp"
+                android:background="@drawable/bg_dot_amber" />
+
+            <TextView
+                android:id="@+id/banner_text"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="9dp"
+                android:layout_weight="1"
+                android:fontFamily="monospace"
+                android:text="@string/live_pick_hint"
+                android:textColor="@color/text_mid"
+                android:textSize="9sp" />
+
+            <TextView
+                android:id="@+id/banner_cancel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:text="CANCEL"
+                android:textColor="@color/neon_rose"
+                android:textSize="9sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <!-- ═══════════ captured selector ═══════════ -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/bg_deck"
+        android:orientation="vertical"
+        android:paddingStart="12dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="10dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="CAPTURED SAMPLE"
+                style="@style/Text.App.PanelTitle" />
+
+            <TextView
+                android:id="@+id/tv_matches"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:text="0 matches"
+                android:textColor="@color/neon_mint"
+                android:textSize="9sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_selector"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:background="@drawable/bg_console"
+            android:fontFamily="monospace"
+            android:minHeight="38dp"
+            android:padding="8dp"
+            android:text="— tap PICK to sample an element —"
+            android:textColor="@color/neon_rose"
+            android:textSize="9.5sp" />
+
+        <TextView
+            android:id="@+id/tv_sample"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:fontFamily="monospace"
+            android:maxLines="2"
+            android:text=""
+            android:textColor="@color/text_dim"
+            android:textSize="8.5sp" />
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btn_pick"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:background="@drawable/bg_button_primary"
+                    android:fontFamily="monospace"
+                    android:gravity="center"
+                    android:letterSpacing="0.1"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:text="@string/studio_pick"
+                    android:textColor="#FF04141A"
+                    android:textSize="10sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btn_preview"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="7dp"
+                    android:background="@drawable/bg_button_ghost"
+                    android:fontFamily="monospace"
+                    android:gravity="center"
+                    android:letterSpacing="0.08"
+                    android:paddingStart="13dp"
+                    android:paddingEnd="13dp"
+                    android:text="PREVIEW"
+                    android:textColor="@color/text_hi"
+                    android:textSize="9.5sp" />
+
+                <TextView
+                    android:id="@+id/btn_add_node"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="7dp"
+                    android:background="@drawable/bg_button_ghost"
+                    android:fontFamily="monospace"
+                    android:gravity="center"
+                    android:letterSpacing="0.08"
+                    android:paddingStart="13dp"
+                    android:paddingEnd="13dp"
+                    android:text="→ GRAPH"
+                    android:textColor="@color/neon_violet"
+                    android:textSize="9.5sp" />
+
+                <TextView
+                    android:id="@+id/btn_extract"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="7dp"
+                    android:background="@drawable/bg_button_ghost"
+                    android:fontFamily="monospace"
+                    android:gravity="center"
+                    android:letterSpacing="0.08"
+                    android:paddingStart="13dp"
+                    android:paddingEnd="13dp"
+                    android:text="EXTRACT NOW"
+                    android:textColor="@color/neon_mint"
+                    android:textSize="9.5sp" />
+
+                <TextView
+                    android:id="@+id/btn_html"
+                    android:layout_width="wrap_content"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="7dp"
+                    android:background="@drawable/bg_button_ghost"
+                    android:fontFamily="monospace"
+                    android:gravity="center"
+                    android:letterSpacing="0.08"
+                    android:paddingStart="13dp"
+                    android:paddingEnd="13dp"
+                    android:text="PAGE INFO"
+                    android:textColor="@color/text_mid"
+                    android:textSize="9.5sp" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <FrameLayout
+            android:id="@+id/live_stream"
+            android:layout_width="match_parent"
+            android:layout_height="96dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_console"
+            android:padding="6dp" />
+    </LinearLayout>
+</LinearLayout>

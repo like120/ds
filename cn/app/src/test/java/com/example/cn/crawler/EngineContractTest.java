@@ -1,0 +1,218 @@
+package com.example.cn.crawler;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+
+import java.util.List;
+
+/**
+ * Contract tests for the page-side engine: the html parser, the selector engine, template
+ * extraction and the row projection used by every crawl report.
+ *
+ * <p>These classes have no Android dependency on purpose, so the exact behaviour the UI relies
+ * on is testable with a plain JVM (see {@code tools/jvm_test.py} for the offline runner used
+ * when gradle cannot resolve dependencies).</p>
+ */
+public class EngineContractTest {
+
+    private static final String QUOTES = "<html><head><title>Quotes</title></head><body>"
+            + "<div class='quote'><span class='text'>\"alpha\"</span>"
+            + "<small class='author'>Ada</small>"
+            + "<a class='tag'>one</a><a class='tag'>two</a></div>"
+            + "<div class='quote'><span class='text'>\"beta\"</span>"
+            + "<small class='author'>Grace</small>"
+            + "<a class='tag'>three</a></div>"
+            + "<table><tr><td>r1c1</td><td>r1c2</td></tr>"
+            + "<tr><td>r2c1</td><td>r2c2</td></tr></table>"
+            + "<ul class='pager'><li class='next'><a href='/page2'>Next</a></li></ul>"
+            + "</body></html>";
+
+    private static final String BASE = "https://example.org/list/";
+
+    // ------------------------------------------------------------------ parsing
+
+    @Test
+    public void parserCollapsesWhitespaceAndEntities() {
+        Dom.Element doc = Dom.parse("<p>hello &amp;   welcome\n  <b>world</b></p>");
+        Dom.Element p = doc.findFirst("p");
+        assertNotNull(p);
+        assertEquals("hello & welcome world", p.text());
+    }
+
+    @Test
+    public void parserRecoversFromUnclosedTags() {
+        Dom.Element doc = Dom.parse("<div class='a'><p>one<div class='b'>two</div>");
+        assertEquals(2, doc.findAll("div").size());
+        assertEquals("two", doc.findFirst("div.b").text());
+    }
+
+    @Test
+    public void parserAddsImplicitTableBody() {
+        Dom.Element doc = Dom.parse(QUOTES);
+        assertEquals(2, doc.findAll("table tbody tr").size());
+    }
+
+    // ------------------------------------------------------------------ selectors
+
+    @Test
+    public void selectorSupportsClassTagAndNth() {
+        Dom.Element doc = Dom.parse(QUOTES);
+        assertEquals(2, doc.findAll(".quote").size());
+        assertEquals(3, doc.findAll("a.tag").size());
+        assertEquals("\"beta\"", doc.findFirst(".quote:nth-of-type(2) .text").text());
+        assertEquals(1, doc.findAll("li.next a").size());
+    }
+
+    @Test
+    public void selectorSupportsAttributeOperators() {
+        Dom.Element doc = Dom.parse("<a href='/x' data-kind='detail'>x</a>"
+                + "<a href='https://ext/y'>y</a>");
+        assertEquals(2, doc.findAll("a[href]").size());
+        assertEquals(1, doc.findAll("a[data-kind=detail]").size());
+        assertEquals(1, doc.findAll("a[href^='https']").size());
+        assertEquals(1, doc.findAll("a[href$='/x']").size());
+        assertEquals(1, doc.findAll("a[href*='ext']").size());
+    }
+
+    @Test
+    public void selectorSurvivesGarbage() {
+        Dom.Element doc = Dom.parse(QUOTES);
+        assertTrue(doc.findAll("").isEmpty());
+        assertTrue(doc.findAll(">>>").isEmpty());
+        assertNotNull(doc.findAll("div.quote, span.text"));
+    }
+
+    // ------------------------------------------------------------------ templates
+
+    @Test
+    public void templatesResolveEveryDocumentedToken() {
+        Dom.Element doc = Dom.parse(QUOTES);
+        Dom.Element card = doc.findFirst(".quote");
+        RunContext ctx = new RunContext();
+        ctx.vars.put("who", "scraper");
+
+        assertEquals("\"alpha\" Ada one two", Extractor.apply("{{text}}", card, BASE, ctx));
+        assertEquals("Ada", Extractor.apply("{{.author}}", card, BASE, ctx));
+        assertEquals("https://example.org/page2",
+                Extractor.apply("{{el:ul.pager a|href}}",
+                        doc.findFirst("ul.pager"), BASE, ctx));
+        assertEquals("scraper", Extractor.apply("{{var:who}}", card, BASE, ctx));
+        assertEquals("\"alpha\" · Ada", Extractor.apply("{{.text}} · {{.author}}", card, BASE, ctx));
+        assertEquals("", Extractor.apply("{{attr:missing}}", card, BASE, ctx));
+    }
+
+    @Test
+    public void templatesHandleTableCellsAndLinks() {
+        Dom.Element doc = Dom.parse(QUOTES);
+        Dom.Element row = doc.findFirst("tr");
+        RunContext ctx = new RunContext();
+        assertEquals("r1c1", Extractor.apply("{{td[0]}}", row, BASE, ctx));
+        assertEquals("r1c2", Extractor.apply("{{td[1]}}", row, BASE, ctx));
+
+        Dom.Element next = doc.findFirst("li.next");
+        assertEquals("https://example.org/page2", Extractor.apply("{{href}}", next, BASE, ctx));
+    }
+
+    @Test
+    public void bareTemplateDoesNotRecurse() {
+        Dom.Element doc = Dom.parse(QUOTES);
+        RunContext ctx = new RunContext();
+        // a template without braces is a single token; this used to overflow the stack
+        assertEquals("\"alpha\" Ada one two",
+                Extractor.apply("text", doc.findFirst(".quote"), BASE, ctx));
+    }
+
+    // ------------------------------------------------------------------ rows
+
+    @Test
+    public void commitRowAlignsColumnsAndDetailColumns() {
+        RunContext ctx = new RunContext();
+        RunContext.Column names = ctx.column("name");
+        names.values.add("a");
+        names.values.add("b");
+        names.values.add("c");
+        ctx.putRow(1, "detail", "B");
+        ctx.putRow(3, "detail", "late");
+        ctx.commitRow();
+
+        assertEquals(4, ctx.rowCount());
+        assertEquals("a", ctx.rows.get(0).get("name"));
+        assertEquals("B", ctx.rows.get(1).get("detail"));
+        assertEquals("", ctx.rows.get(2).get("detail"));
+        assertEquals("late", ctx.rows.get(3).get("detail"));
+    }
+
+    @Test
+    public void putRowGrowsTheColumnToFit() {
+        RunContext ctx = new RunContext();
+        ctx.putRow(3, "price", "9.99");
+        assertEquals(4, ctx.column("price").values.size());
+        assertEquals("", ctx.column("price").values.get(0));
+        assertEquals("9.99", ctx.column("price").values.get(3));
+    }
+
+    // ------------------------------------------------------------------ conditions
+
+    @Test
+    public void conditionsMatchTheDocumentedGrammar() {
+        RunContext ctx = new RunContext();
+        ctx.pages = 3;
+        ctx.selectorMatches = 42;
+        ctx.column("rows").values.add("x");
+        assertTrue(GraphRunner.CondEval.eval("pages>=3", ctx));
+        assertFalse(GraphRunner.CondEval.eval("pages>3", ctx));
+        assertTrue(GraphRunner.CondEval.eval("matches>10", ctx));
+        assertTrue(GraphRunner.CondEval.eval("field:rows>=1", ctx));
+        assertTrue(GraphRunner.CondEval.eval("", ctx));
+        assertFalse(GraphRunner.CondEval.eval("false", ctx));
+    }
+
+    // ------------------------------------------------------------------ models
+
+    @Test
+    public void graphSerialisationRoundTrips() {
+        Graph g = SampleLibrary.blank();
+        g.name = "round trip";
+        GraphNode n = g.add(GraphNode.T_EXTRACT);
+        n.selector = ".quote .text";
+        n.template = "{{text}}";
+        n.extra.put("field", "quote");
+        g.relink();
+
+        Graph copy = Graph.fromJson(g.toJson());
+        assertEquals(g.name, copy.name);
+        assertEquals(g.nodes.size(), copy.nodes.size());
+        assertEquals(n.selector, copy.nodes.get(0).selector);
+        assertEquals("quote", copy.nodes.get(0).get("field", ""));
+        assertEquals(n.id, copy.nodes.get(0).id);
+    }
+
+    @Test
+    public void everyCatalogTypeIsExecutable() {
+        List<GraphNode.Type> types = GraphNode.catalog();
+        assertEquals(12, types.size());
+        for (GraphNode.Type t : types) {
+            GraphNode n = new GraphNode(t.key);
+            assertEquals(t.key, n.type);
+            assertNotNull(t.blurb);
+            assertTrue(t.fields.length > 0);
+        }
+    }
+
+    @Test
+    public void sampleLibraryPipelinesAreValid() {
+        Graph[] samples = {SampleLibrary.quotesToScrape(), SampleLibrary.hackerNews(),
+                SampleLibrary.wikiTable(), SampleLibrary.booksToScrape()};
+        for (Graph g : samples) {
+            assertFalse("sample has no nodes: " + g.name, g.nodes.isEmpty());
+            assertTrue("sample has no url: " + g.name, g.startUrlResolved().startsWith("http"));
+            for (GraphNode n : g.nodes) {
+                assertNotNull("node without type in " + g.name, n.type);
+            }
+        }
+    }
+}

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SIGNAL/DECK</string>
+    <string name="app_tagline">visual crawl studio</string>
+
+    <string name="navigation_drawer_open">Open navigation drawer</string>
+    <string name="navigation_drawer_close">Close navigation drawer</string>
+    <string name="nav_header_title">SIGNAL/DECK</string>
+    <string name="nav_header_subtitle">scope.lab / crawl ops</string>
+    <string name="nav_header_desc">Navigation header</string>
+    <string name="action_settings">Settings</string>
+
+    <string name="menu_home">Deck</string>
+    <string name="menu_gallery">Graphs</string>
+    <string name="menu_slideshow">Telemetry</string>
+    <string name="menu_live">Live Scope</string>
+    <string name="menu_runs">Runs</string>
+    <string name="menu_scripts">Scripts</string>
+    <string name="menu_settings">Settings</string>
+
+    <!-- deck -->
+    <string name="deck_title">OPS DECK</string>
+    <string name="deck_subtitle">real crawl fabric · webview scope · graph recorder</string>
+    <string name="deck_run">RUN STUDIO</string>
+    <string name="deck_live">LIVE SCOPE</string>
+    <string name="deck_new_graph">NEW GRAPH</string>
+    <string name="deck_health">FABRIC HEALTH</string>
+    <string name="deck_feeds">FEEDS</string>
+    <string name="deck_recent">RECENT RUNS</string>
+
+    <!-- graph studio -->
+    <string name="studio_title">GRAPH STUDIO</string>
+    <string name="studio_palette">NODE PALETTE</string>
+    <string name="studio_inspector">INSPECTOR</string>
+    <string name="studio_console">CONSOLE</string>
+    <string name="studio_play">EXECUTE</string>
+    <string name="studio_stop">ABORT</string>
+    <string name="studio_pick">PICK ON PAGE</string>
+    <string name="studio_save">SAVE</string>
+    <string name="studio_validate">VALIDATE</string>
+
+    <!-- live scope -->
+    <string name="live_title">LIVE SCOPE</string>
+    <string name="live_url_hint">https://example.com</string>
+    <string name="live_pick_hint">Tap an element on the page to capture a selector</string>
+
+    <!-- wall mode -->
+    <string name="wall_title">WALL MODE</string>
+    <string name="wall_run">RUN</string>
+    <string name="wall_exit">EXIT</string>
+
+    <!-- live selection -->
+    <string name="live_back">Back</string>
+    <string name="live_reload">Reload</string>
+    <string name="live_pick_toggle">Toggle element picker</string>
+
+    <!-- errors / empty states -->
+    <string name="err_no_pipeline">No pipeline available</string>
+    <string name="err_busy">A crawl is already running</string>
+    <string name="empty_runs">No runs yet · execute a pipeline to populate the archive</string>
+    <string name="empty_graphs">No pipelines yet · build one in the studio or import JSON</string>
+    <string name="empty_scripts">Nothing selected</string>
+
+    <!-- notifications -->
+    <string name="chan_runs_name">Crawl runs</string>
+    <string name="chan_runs_desc">Execution progress and failures of crawl graphs</string>
+</resources>

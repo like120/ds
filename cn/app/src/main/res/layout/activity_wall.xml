@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_void"
+    android:orientation="vertical">
+
+    <!-- ═══════════ wall command strip ═══════════ -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="34dp"
+        android:background="@color/bg_root"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingEnd="8dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:letterSpacing="0.2"
+            android:text="SIGNAL/DECK · WALL"
+            android:textColor="@color/text_hi"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <View
+            android:layout_width="4dp"
+            android:layout_height="4dp"
+            android:layout_marginStart="7dp"
+            android:background="@drawable/bg_circle_dot" />
+
+        <TextView
+            android:id="@+id/wall_pipeline"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="monospace"
+            android:maxLines="1"
+            android:text="no pipeline"
+            android:textColor="@color/neon_cyan"
+            android:textSize="8.5sp" />
+
+        <TextView
+            android:id="@+id/wall_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:text="idle"
+            android:textColor="@color/text_low"
+            android:textSize="8.5sp" />
+
+        <TextView
+            android:id="@+id/wall_run"
+            android:layout_width="wrap_content"
+            android:layout_height="22dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/bg_tag_mint"
+            android:fontFamily="monospace"
+            android:gravity="center"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:text="RUN"
+            android:textColor="@color/neon_mint"
+            android:textSize="8.5sp" />
+
+        <TextView
+            android:id="@+id/wall_close"
+            android:layout_width="wrap_content"
+            android:layout_height="22dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/bg_tag_red"
+            android:fontFamily="monospace"
+            android:gravity="center"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:text="EXIT"
+            android:textColor="@color/neon_red"
+            android:textSize="8.5sp" />
+    </LinearLayout>
+
+    <!-- ═══════════ 2 x 2 module grid ═══════════ -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:padding="5dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+
+            <!-- module: event stream -->
+            <com.example.cn.ui.views.PanelView
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                app:panelAccent="@color/neon_mint"
+                app:panelRail="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:padding="7dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="EVENT STREAM"
+                        style="@style/Text.App.Section" />
+
+                    <FrameLayout
+                        android:id="@+id/wall_stream"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_marginTop="4dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_console"
+                        android:padding="5dp" />
+                </LinearLayout>
+            </com.example.cn.ui.views.PanelView>
+
+            <!-- module: fabric map -->
+            <com.example.cn.ui.views.PanelView
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="5dp"
+                android:layout_weight="1"
+                app:panelAccent="@color/neon_cyan">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:padding="7dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="FABRIC MAP"
+                            style="@style/Text.App.Section" />
+
+                        <TextView
+                            android:id="@+id/wall_health"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="82% OK"
+                            android:textColor="@color/neon_mint"
+                            android:textSize="8sp" />
+                    </LinearLayout>
+
+                    <com.example.cn.ui.views.TopologyView
+                        android:id="@+id/wall_map"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_marginTop="3dp"
+                        android:layout_weight="1" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/wall_m1"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="monospace"
+                            android:text="PAGES 0"
+                            android:textColor="@color/neon_cyan"
+                            android:textSize="8.5sp" />
+
+                        <TextView
+                            android:id="@+id/wall_m2"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="monospace"
+                            android:text="ROWS 0"
+                            android:textColor="@color/neon_mint"
+                            android:textSize="8.5sp" />
+
+                        <TextView
+                            android:id="@+id/wall_m3"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="monospace"
+                            android:text="REQ 0"
+                            android:textColor="@color/neon_rose"
+                            android:textSize="8.5sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.example.cn.ui.views.PanelView>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="5dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+
+            <!-- module: pipeline graph -->
+            <com.example.cn.ui.views.PanelView
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                app:panelAccent="@color/neon_violet">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:padding="7dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="PIPELINE GRAPH"
+                        style="@style/Text.App.Section" />
+
+                    <com.example.cn.ui.views.NodeGraphView
+                        android:id="@+id/wall_graph"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_marginTop="3dp"
+                        android:layout_weight="1" />
+                </LinearLayout>
+            </com.example.cn.ui.views.PanelView>
+
+            <!-- module: pipeline source / runs -->
+            <com.example.cn.ui.views.PanelView
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="5dp"
+                android:layout_weight="1"
+                app:panelAccent="@color/neon_amber">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:padding="7dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="PIPELINE SOURCE"
+                        style="@style/Text.App.Section" />
+
+                    <ScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_marginTop="3dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_console"
+                        android:padding="5dp">
+
+                        <TextView
+                            android:id="@+id/wall_source"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="monospace"
+                            android:text="—"
+                            android:textColor="@color/text_mid"
+                            android:textSize="7.5sp" />
+                    </ScrollView>
+                </LinearLayout>
+            </com.example.cn.ui.views.PanelView>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp">
+
+    <View
+        android:id="@+id/t_rail"
+        android:layout_width="2dp"
+        android:layout_height="16dp"
+        android:background="@color/neon_cyan" />
+
+    <TextView
+        android:id="@+id/t_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:fontFamily="monospace"
+        android:maxLines="1"
+        android:text="node"
+        android:textColor="@color/text_mid"
+        android:textSize="9sp" />
+
+    <TextView
+        android:id="@+id/t_matches"
+        android:layout_width="52dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="monospace"
+        android:gravity="end"
+        android:text="0"
+        android:textColor="@color/text_dim"
+        android:textSize="8.5sp" />
+
+    <TextView
+        android:id="@+id/t_ms"
+        android:layout_width="58dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="monospace"
+        android:gravity="end"
+        android:text="0ms"
+        android:textColor="@color/neon_cyan"
+        android:textSize="9sp" />
+</LinearLayout>

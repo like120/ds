@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ============ surfaces ============ -->
+    <color name="bg_void">#FF05080D</color>
+    <color name="bg_root">#FF070C13</color>
+    <color name="bg_deck">#FF0A121C</color>
+    <color name="bg_panel">#FF0C1622</color>
+    <color name="bg_panel_hi">#FF101F2E</color>
+    <color name="bg_inset">#FF080F18</color>
+    <color name="hairline">#FF17293B</color>
+    <color name="hairline_hot">#FF1F3A52</color>
+
+    <!-- ============ typography ============ -->
+    <color name="text_hi">#FFDCEBF8</color>
+    <color name="text_mid">#FF9CB6CB</color>
+    <color name="text_low">#FF6A8399</color>
+    <color name="text_dim">#FF44596B</color>
+
+    <!-- ============ signal palette (neon) ============ -->
+    <color name="neon_cyan">#FF22D3EE</color>
+    <color name="neon_mint">#FF2EE6A8</color>
+    <color name="neon_lime">#FF9BE22D</color>
+    <color name="neon_amber">#FFFFB020</color>
+    <color name="neon_orange">#FFFF7A1A</color>
+    <color name="neon_rose">#FFFF2D95</color>
+    <color name="neon_red">#FFFF4D6D</color>
+    <color name="neon_violet">#FF8B5CF6</color>
+    <color name="neon_blue">#FF3B82F6</color>
+    <color name="neon_pink">#FFF472B6</color>
+    <color name="neon_ice">#FFA5F3FC</color>
+
+    <color name="cyan_08">#1422D3EE</color>
+    <color name="cyan_14">#2422D3EE</color>
+    <color name="mint_14">#242EE6A8</color>
+    <color name="rose_14">#24FF2D95</color>
+    <color name="amber_14">#24FFB020</color>
+    <color name="red_14">#24FF4D6D</color>
+    <color name="violet_14">#248B5CF6</color>
+
+    <!-- ============ material bridge ============ -->
+    <color name="md_primary">#FF22D3EE</color>
+    <color name="md_on_primary">#FF04141A</color>
+    <color name="md_primary_container">#FF103441</color>
+    <color name="md_on_primary_container">#FFB8F0FB</color>
+    <color name="md_secondary">#FF2EE6A8</color>
+    <color name="md_on_secondary">#FF04140F</color>
+    <color name="md_secondary_container">#FF10342A</color>
+    <color name="md_on_secondary_container">#FFC0F7E3</color>
+    <color name="md_tertiary">#FFFF2D95</color>
+    <color name="md_on_tertiary">#FF1A0410</color>
+    <color name="md_tertiary_container">#FF3A0F25</color>
+    <color name="md_on_tertiary_container">#FFFFC9E2</color>
+    <color name="md_error">#FFFF4D6D</color>
+    <color name="md_on_error">#FF1A0407</color>
+    <color name="md_error_container">#FF3B0E16</color>
+    <color name="md_on_error_container">#FFFFD3DA</color>
+    <color name="md_surface">#FF0A121C</color>
+    <color name="md_on_surface">#FFDCEBF8</color>
+    <color name="md_surface_variant">#FF101F2E</color>
+    <color name="md_on_surface_variant">#FF9CB6CB</color>
+    <color name="md_outline">#FF2A4257</color>
+    <color name="md_outline_variant">#FF17293B</color>
+    <color name="md_background">#FF070C13</color>
+    <color name="md_on_background">#FFDCEBF8</color>
+    <color name="bg_drawer">#FF080F18</color>
+    <color name="bg_drawer_selected">#1422D3EE</color>
+</resources>

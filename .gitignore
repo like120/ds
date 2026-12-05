@@ -1,0 +1,18 @@
+# gradle
+.gradle/
+build/
+cn/build/
+cn/app/build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# tooling
+__pycache__/
+*.pyc
+
+# os
+.DS_Store
