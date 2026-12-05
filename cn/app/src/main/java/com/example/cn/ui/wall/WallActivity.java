@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 
@@ -41,6 +42,8 @@ public class WallActivity extends AppCompatActivity {
     private LogStreamView stream;
     private Graph graph;
     private com.example.cn.core.RunLog.Listener logListener;
+    /** rows reported by the engine, kept so the panel can be re-rendered after a run */
+    private int rows;
     private final android.os.Handler tick = new android.os.Handler(android.os.Looper.getMainLooper());
 
     public static void open(Context ctx, String graphId) {

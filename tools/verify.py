@@ -456,6 +456,68 @@ def check_custom_views():
                     % (os.path.basename(f), name))
 
 
+# simple-name -> fully qualified package, for the android/androidx classes this app uses
+ANDROID_IMPORTS = {
+    "View": "android.view.View", "ViewGroup": "android.view.ViewGroup",
+    "LayoutInflater": "android.view.LayoutInflater", "Gravity": "android.view.Gravity",
+    "MotionEvent": "android.view.MotionEvent", "KeyEvent": "android.view.KeyEvent",
+    "GestureDetector": "android.view.GestureDetector",
+    "ScaleGestureDetector": "android.view.ScaleGestureDetector",
+    "WindowManager": "android.view.WindowManager",
+    "Bundle": "android.os.Bundle", "Handler": "android.os.Handler",
+    "Looper": "android.os.Looper", "Build": "android.os.Build",
+    "Context": "android.content.Context", "Intent": "android.content.Intent",
+    "SharedPreferences": "android.content.SharedPreferences",
+    "Uri": "android.net.Uri",
+    "TextUtils": "android.text.TextUtils", "InputType": "android.text.InputType",
+    "SpannableString": "android.text.SpannableString", "Spanned": "android.text.Spanned",
+    "LinearLayout": "android.widget.LinearLayout", "FrameLayout": "android.widget.FrameLayout",
+    "TextView": "android.widget.TextView", "EditText": "android.widget.EditText",
+    "ScrollView": "android.widget.ScrollView",
+    "RecyclerView": "androidx.recyclerview.widget.RecyclerView",
+    "LinearLayoutManager": "androidx.recyclerview.widget.LinearLayoutManager",
+    "AppCompatActivity": "androidx.appcompat.app.AppCompatActivity",
+    "Fragment": "androidx.fragment.app.Fragment",
+    "FileProvider": "androidx.core.content.FileProvider",
+    "NotificationCompat": "androidx.core.app.NotificationCompat",
+    "GravityCompat": "androidx.core.view.GravityCompat",
+    "NonNull": "androidx.annotation.NonNull", "Nullable": "androidx.annotation.Nullable",
+    "BottomSheetDialog": "com.google.android.material.bottomsheet.BottomSheetDialog",
+    "WebView": "android.webkit.WebView", "CookieManager": "android.webkit.CookieManager",
+    "WebSettings": "android.webkit.WebSettings",
+    "JSONObject": "org.json.JSONObject", "JSONArray": "org.json.JSONArray",
+}
+
+
+def check_android_imports():
+    """a class used by simple name without an import (or a same-package class) is javac's
+    'cannot find symbol' — the exact shape of ViewGroup / @NonNull errors."""
+    import javalang
+    for f in java_files():
+        txt = open(f, encoding="utf-8").read()
+        imported = set()
+        for m in re.finditer(r'^import\s+(?:static\s+)?([\w.]+);', txt, re.M):
+            imported.add(m.group(1).rsplit(".", 1)[-1])
+        pkg = re.search(r'^package\s+([\w.]+);', txt, re.M)
+        pkgdir = os.path.dirname(f)
+        local = {n[:-5] for n in os.listdir(pkgdir) if n.endswith(".java")}
+        wildcard = bool(re.search(r'^import\s+[\w.]+\.\*;', txt, re.M))
+        for simple, fq in ANDROID_IMPORTS.items():
+            if simple in imported or simple in local:
+                continue
+            if fq.rsplit(".", 1)[-1] != simple:
+                continue
+            if wildcard:
+                continue
+            code = re.sub(r'/\*.*?\*/', '', txt, flags=re.S)
+            code = re.sub(r'//[^\n]*', '', code)
+            # a fully qualified use (android.os.Handler) needs no import
+            code = re.sub(r'\b(?:[a-z][\w]*\.)+' + simple + r'\b', '', code)
+            if re.search(r'(?<![\w.])' + simple + r'\b', code):
+                err("%s: uses %s but does not import %s"
+                    % (os.path.relpath(f, ROOT), simple, fq))
+
+
 def check_build_inputs():
     """things aapt/gradle reject before a single line of java compiles."""
     res = os.path.join(SRC, "res")
@@ -499,6 +561,7 @@ def main():
     check_view_bindings()
     check_build_inputs()
     check_custom_views()
+    check_android_imports()
     check_pseudo_scanners()
     check_self_recursion()
     check_foreground_service_permissions()

@@ -12,6 +12,7 @@ run() {
 
 run python3 tools/verify.py
 run python3 tools/typecheck.py
+run python3 tools/semcheck.py
 run python3 tools/template_check.py --selftest
 run python3 tools/node_spec_check.py
 run python3 tools/simulate.py --selftest

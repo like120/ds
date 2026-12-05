@@ -215,19 +215,6 @@ public final class GraphStore {
         }
     }
 
-    /** wipe every run report (keeps pipeline definitions) */
-    public void clearRuns() {
-        File[] fs = runDir().listFiles();
-        if (fs == null) {
-            return;
-        }
-        for (File f : fs) {
-            if (f.getName().endsWith(".json")) {
-                f.delete();
-            }
-        }
-    }
-
     /** wipe exported csv/json artifacts */
     public int clearExports() {
         File[] fs = exportDir().listFiles();

@@ -143,12 +143,26 @@ public final class WebViewSession implements PageSession {
         }
         String wrapped = "(function(){try{return JSON.stringify(eval(" + JSONObject.quote(s) + "));}"
                 + "catch(e){return JSON.stringify({__error:String(e)});}})()";
-        evaluateInternal(wrapped, cb);
+        evaluateInternal(wrapped, value -> cb.onResult(value, null));
     }
 
-    private void evaluateInternal(String js, ResultCallback<String> cb) {
+    /**
+     * {@code WebView.evaluateJavascript} takes a {@code ValueCallback<String>} — a single
+     * argument — so the internal plumbing is its own functional interface rather than the
+     * two-argument {@link ResultCallback} used by the rest of the page layer.
+     */
+    private interface JsResult {
+        void onJs(String value);
+    }
+
+    /** js-facing entry point: {@code ValueCallback<String>} semantics (one argument). */
+    private void evaluateInternal(String js, JsResult then) {
+        evaluateJs(js, then, (value, error) -> { });
+    }
+
+    private void evaluateJs(String js, JsResult then, ResultCallback<String> err) {
         if (closed.get()) {
-            cb.onResult("", "session closed");
+            err.onResult("", "session closed");
             return;
         }
         onMain(() -> {
@@ -162,10 +176,10 @@ public final class WebViewSession implements PageSession {
                         } catch (Exception ignored) {
                         }
                     }
-                    cb.onResult(v == null ? "" : v, null);
+                    then.onJs(v == null ? "" : v);
                 });
             } catch (Throwable t) {
-                cb.onResult("", t.getMessage());
+                err.onResult("", t.getMessage());
             }
         });
     }

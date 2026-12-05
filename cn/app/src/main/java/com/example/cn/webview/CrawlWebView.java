@@ -277,11 +277,6 @@ public class CrawlWebView extends WebView {
         });
     }
 
-    @Override
-    protected void onPageFinished(WebView view, String url) {
-        super.onPageFinished(view, url);
-    }
-
     public void startPick() {
         pickMode = true;
         evaluateJavascript("window.__sdeck && window.__sdeck.startPick()", null);

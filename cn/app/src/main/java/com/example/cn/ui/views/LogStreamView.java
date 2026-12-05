@@ -85,7 +85,11 @@ public class LogStreamView extends FrameLayout {
         if (!attached || lines == null) {
             return;
         }
-        if (getLooper() != null && android.os.Looper.myLooper() != getLooper()) {
+        // View has no getLooper(); View.post() already targets the view's handler thread, so
+        // any off-main call is simply posted instead of being appended synchronously
+        android.os.Looper mine = android.os.Looper.myLooper();
+        android.os.Handler h = getHandler();
+        if (mine == null || (h != null && h.getLooper() != mine)) {
             post(() -> append(e));
             return;
         }

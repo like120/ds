@@ -146,7 +146,17 @@ on the resolved type. It is the safety net for edits made without a compiler.
 
 ---
 
-## 6. JVM contract tests
+## 6. Static checks (no SDK required)
+
+```bash
+./tools/check_all.sh          # verify + typecheck + semcheck + template + node spec + simulator
+```
+
+`semcheck.py` resolves names and lambda arities with javalang. It catches the error shapes that
+javac reports but a regex cannot: duplicate methods, undeclared variables, lambda/interface
+arity mismatches and members that only exist on Activity/Service.
+
+## 7. JVM contract tests
 
 `cn/app/src/test/java/com/example/cn/crawler/EngineContractTest.java` covers the parts of the
 engine that have no Android dependency: html parsing (entities, unclosed tags, implicit
@@ -161,7 +171,7 @@ Only `junit:junit:4.13.2` was added (`testImplementation`), so the production AP
 
 ---
 
-## 7. Manual smoke test (device)
+## 8. Manual smoke test (device)
 
 1. Launch → the deck shows the four seeded pipelines.
 2. `LIVE SCOPE` → `https://quotes.toscrape.com/` loads; the ticket under the address bar
@@ -181,7 +191,7 @@ Only `junit:junit:4.13.2` was added (`testImplementation`), so the production AP
 
 ---
 
-## 8. Known limits
+## 9. Known limits
 
 * The headless backend has no JavaScript engine: SPA targets must use the `WEBVIEW` backend
   (or a `WAIT` + API `navigate`).
