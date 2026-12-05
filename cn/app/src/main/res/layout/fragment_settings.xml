@@ -309,6 +309,27 @@
             </LinearLayout>
         </LinearLayout>
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="monospace"
+                    android:text="@string/settings_allow_url"
+                    android:textColor="@color/text_mid"
+                    android:textSize="10sp" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/st_allow_url"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
         <!-- storage -->
         <TextView
             android:layout_width="wrap_content"

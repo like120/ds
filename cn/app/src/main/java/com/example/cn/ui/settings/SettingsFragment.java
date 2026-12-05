@@ -51,6 +51,7 @@ public class SettingsFragment extends Fragment {
         b.stKeepScreen.setChecked(Settings.flag(Settings.K_KEEP_SCREEN, true));
         b.stConsole.setChecked(Settings.flag(Settings.K_ADVANCED, true));
         b.stOverlay.setChecked(Settings.flag(Settings.K_HIGHLIGHT, true));
+        b.stAllowUrl.setChecked(Settings.flag(Settings.K_ALLOW_FREE_URL, false));
 
         b.stMaxPages.setOnClickListener(v -> cycleLimit(Settings.K_MAX_PAGES, Settings.DEFAULT_MAX_PAGES,
                 new int[]{20, 60, 120, 300}));
@@ -61,6 +62,10 @@ public class SettingsFragment extends Fragment {
         b.stKeepScreen.setOnCheckedChangeListener((v, c) -> Settings.put(Settings.K_KEEP_SCREEN, c));
         b.stConsole.setOnCheckedChangeListener((v, c) -> Settings.put(Settings.K_ADVANCED, c));
         b.stOverlay.setOnCheckedChangeListener((v, c) -> Settings.put(Settings.K_HIGHLIGHT, c));
+        b.stAllowUrl.setOnCheckedChangeListener((v, c) -> {
+            Settings.put(Settings.K_ALLOW_FREE_URL, c);
+            RunLog.sys("settings", c ? "已允许自己输入网址" : "地址栏已锁定");
+        });
 
         b.stWipe.setOnClickListener(v -> confirm("WIPE RUN ARCHIVE",
                 "Delete every stored run record? Graphs are kept.", () -> {

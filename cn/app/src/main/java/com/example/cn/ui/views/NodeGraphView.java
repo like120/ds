@@ -98,6 +98,7 @@ public class NodeGraphView extends View {
         @Override
         public void run() {
             animPhase += 16;
+            steerSpider();
             invalidate();
             if (animating) {
                 postOnAnimationDelayed(this, 16);
@@ -106,6 +107,14 @@ public class NodeGraphView extends View {
     };
 
     private Listener listener;
+
+    // ---- 抓取蜘蛛：沿着流程里的步骤走，跑到哪一步就爬在哪个方块上
+    private final SpiderPainter spider = new SpiderPainter();
+    private float spiderX, spiderY;
+    private float spiderTX, spiderTY;
+    private float spiderHeading;
+    private boolean spiderPlaced;
+    private float spiderPhase;
 
     public NodeGraphView(Context c) {
         this(c, null);
@@ -235,13 +244,10 @@ public class NodeGraphView extends View {
 
     public void setRunning(String id) {
         runningId = id;
-        animating = id != null;
-        if (animating) {
-            removeCallbacks(ticker);
-            postOnAnimation(ticker);
-        } else {
-            removeCallbacks(ticker);
-        }
+        // 蜘蛛一直要动（没跑任务时也在原地摆腿），所以 ticker 常驻
+        animating = true;
+        removeCallbacks(ticker);
+        postOnAnimation(ticker);
         invalidate();
     }
 
@@ -382,6 +388,7 @@ public class NodeGraphView extends View {
         for (int i = 0; i < graph.nodes.size(); i++) {
             drawNode(canvas, graph.nodes.get(i), i);
         }
+        drawSpider(canvas);
         canvas.restore();
 
         drawHud(canvas);
@@ -539,6 +546,72 @@ public class NodeGraphView extends View {
             canvas.drawLine(r.right - len, r.bottom, r.right, r.bottom, pCardStroke);
             canvas.drawLine(r.right, r.bottom - len, r.right, r.bottom, pCardStroke);
         }
+    }
+
+    /** 让蜘蛛朝"当前正在跑的那一步"移动，跑完一步就爬到下一个方块上。 */
+    private void steerSpider() {
+        if (graph == null || graph.nodes.isEmpty()) {
+            return;
+        }
+        GraphNode target = null;
+        for (GraphNode n : graph.nodes) {
+            if (n.id.equals(runningId) || getNodeStatus(n.id) == ST_RUNNING) {
+                target = n;
+                break;
+            }
+        }
+        if (target == null) {
+            // 没有正在跑的：停在最后完成的那一步上，看着像"干完活了在歇着"
+            for (int i = graph.nodes.size() - 1; i >= 0; i--) {
+                if (getNodeStatus(graph.nodes.get(i).id) != ST_IDLE) {
+                    target = graph.nodes.get(i);
+                    break;
+                }
+            }
+        }
+        if (target == null) {
+            target = graph.nodes.get(0);
+        }
+
+        // 目标点：方块顶部边缘，蜘蛛就"站"在卡片上
+        spiderTX = target.x + nodeW * 0.5f;
+        spiderTY = target.y - dp(4);
+
+        if (!spiderPlaced) {
+            spiderX = spiderTX;
+            spiderY = spiderTY;
+            spiderPlaced = true;
+        }
+        float dx = spiderTX - spiderX;
+        float dy = spiderTY - spiderY;
+        float dist = (float) Math.hypot(dx, dy);
+        if (dist > 1f) {
+            // 每帧最多走 6dp，看起来是"爬"过去而不是瞬移
+            float stepLen = Math.min(dist, dp(6));
+            spiderX += dx / dist * stepLen;
+            spiderY += dy / dist * stepLen;
+            float want = (float) Math.atan2(dy, dx);
+            float diff = ((want - spiderHeading + (float) Math.PI * 3) % ((float) Math.PI * 2))
+                    - (float) Math.PI;
+            spiderHeading += diff * 0.25f;
+            spiderPhase += stepLen * 0.55f;
+        } else {
+            spiderX = spiderTX;
+            spiderY = spiderTY;
+            // 到地方了就原地小幅摆动腿
+            spiderPhase += 0.9f;
+        }
+    }
+
+    private void drawSpider(Canvas canvas) {
+        if (graph == null || graph.nodes.isEmpty() || !spiderPlaced) {
+            return;
+        }
+        boolean busy = runningId != null;
+        int accent = busy ? 0xFF22D3EE : 0xFF2EE6A8;
+        float bodyR = dp(busy ? 5.2f : 4.2f);
+        spider.draw(canvas, spiderX, spiderY, bodyR, spiderPhase, spiderHeading, accent,
+                busy ? 255 : 190);
     }
 
     private void drawHud(Canvas canvas) {

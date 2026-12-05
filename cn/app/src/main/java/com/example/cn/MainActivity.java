@@ -8,6 +8,9 @@ import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.GravityCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
@@ -41,6 +44,31 @@ public class MainActivity extends AppCompatActivity {
     private final Handler clock = new Handler(Looper.getMainLooper());
     private long bootAt;
     private String lastTick = "fabric idle · agents ready";
+
+    /**
+     * 隐藏顶部系统状态栏（时间/电量那一条），把整块屏幕留给界面。
+     *
+     * <p>只藏状态栏，保留底部手势条——藏掉会让人找不到"返回"。从屏幕顶部往下拉
+     * 仍能临时看到状态栏，否则用户会以为手机卡死了。</p>
+     */
+    private void hideStatusBar() {
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
+        WindowInsetsControllerCompat c =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        c.hide(WindowInsetsCompat.Type.statusBars());
+        c.setSystemBarsBehavior(
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            // 从别的界面回来、或者下拉看过状态栏之后，重新藏起来
+            WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+                    .hide(WindowInsetsCompat.Type.statusBars());
+        }
+    }
 
     private final RunService.Observer observer = new RunService.Observer() {
         @Override
@@ -76,6 +104,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        hideStatusBar();
         b = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         if (com.example.cn.core.Settings.flag(com.example.cn.core.Settings.K_KEEP_SCREEN, true)) {

@@ -91,6 +91,7 @@ public class LiveScopeFragment extends Fragment implements CrawlWebView.PickerHo
                     "https://quotes.toscrape.com/");
         }
         b.etUrl.setText(start);
+        applyUrlLock();
         b.web.load(start);
         banner(false);
     }
@@ -101,6 +102,25 @@ public class LiveScopeFragment extends Fragment implements CrawlWebView.PickerHo
         stream.setShowTag(false);
         b.liveStream.addView(stream, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    /**
+     * 地址栏默认锁死：只显示当前网页地址，不能自己输入任意站点。
+     * 要自己输网址，得去“设置 → 允许自己输入网址”打开（默认关闭）。
+     */
+    private void applyUrlLock() {
+        boolean free = com.example.cn.core.Settings.flag(
+                com.example.cn.core.Settings.K_ALLOW_FREE_URL, false);
+        b.etUrl.setFocusable(free);
+        b.etUrl.setFocusableInTouchMode(free);
+        b.etUrl.setCursorVisible(free);
+        b.etUrl.setLongClickable(free);
+        b.btnGo.setEnabled(free);
+        b.btnGo.setAlpha(free ? 1f : 0.35f);
+        if (!free) {
+            b.etUrl.clearFocus();
+            setBanner(getString(R.string.live_url_locked), 0xFF6A8399);
+        }
     }
 
     private void wireActions() {
@@ -126,6 +146,12 @@ public class LiveScopeFragment extends Fragment implements CrawlWebView.PickerHo
     }
 
     private void navigate() {
+        if (!com.example.cn.core.Settings.flag(
+                com.example.cn.core.Settings.K_ALLOW_FREE_URL, false)) {
+            // 锁着的时候按“前往”只提示，不发请求
+            setBanner(getString(R.string.live_url_locked), 0xFF6A8399);
+            return;
+        }
         String url = b.etUrl.getText().toString().trim();
         if (url.isEmpty()) {
             return;
@@ -367,6 +393,8 @@ public class LiveScopeFragment extends Fragment implements CrawlWebView.PickerHo
     public void onResume() {
         super.onResume();
         if (b != null) {
+            // 用户可能刚从设置里改了“允许自己输入网址”
+            applyUrlLock();
             b.web.onResume();
             b.web.resumeTimers();
         }

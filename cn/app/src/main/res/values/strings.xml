@@ -154,7 +154,9 @@
     <string name="settings_debug">调试选项</string>
     <string name="settings_mirror_console">把网页自己的报错也记下来</string>
     <string name="settings_overlays">选中时高亮页面上匹配的元素</string>
+    <string name="settings_allow_url">允许自己输入网址</string>
     <string name="settings_storage">存储</string>
+    <string name="live_url_locked">地址栏已锁定 · 去设置里可以解锁</string>
     <string name="settings_wipe">清空运行记录</string>
     <string name="settings_clear_cookies">清除登录状态</string>
     <string name="settings_reset">恢复默认设置</string>

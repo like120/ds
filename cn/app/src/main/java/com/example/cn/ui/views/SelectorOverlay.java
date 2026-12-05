@@ -31,6 +31,13 @@ public class SelectorOverlay extends View {
     private final Paint cross = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint reticle = new Paint(Paint.ANTI_ALIAS_FLAG);
 
+    // 抓取蜘蛛：在这页命中的元素之间一个个跳过去
+    private final SpiderPainter spider = new SpiderPainter();
+    private float spiderX, spiderY, spiderHeading, spiderPhase;
+    private int spiderTarget;
+    private int spiderLinger;
+    private boolean spiderVisible;
+
     private final List<RectF> boxes = new ArrayList<>();
     private final List<String> labels = new ArrayList<>();
     private int accent = 0xFF22D3EE;
@@ -43,7 +50,8 @@ public class SelectorOverlay extends View {
         @Override
         public void run() {
             phase += 16;
-            if (reticleVisible) {
+            stepSpider();
+            if (reticleVisible || spiderVisible) {
                 invalidate();
                 postOnAnimationDelayed(this, 33);
             }
@@ -112,13 +120,61 @@ public class SelectorOverlay extends View {
             }
         } catch (Exception ignored) {
         }
+        resetSpider();
         invalidate();
     }
 
     public void clearMatches() {
         boxes.clear();
         labels.clear();
+        resetSpider();
         invalidate();
+    }
+
+    private void resetSpider() {
+        spiderTarget = 0;
+        spiderLinger = 0;
+        spiderVisible = !boxes.isEmpty();
+        if (spiderVisible) {
+            RectF r = boxes.get(0);
+            spiderX = r.left + r.width() / 2f;
+            spiderY = r.top;
+        }
+        removeCallbacks(ticker);
+        if (spiderVisible || reticleVisible) {
+            postOnAnimation(ticker);
+        }
+    }
+
+    /** 蜘蛛沿着这一页的命中框逐个跳：跳到一个框上停一会儿，再跳下一个。 */
+    private void stepSpider() {
+        if (boxes.isEmpty()) {
+            spiderVisible = false;
+            return;
+        }
+        spiderVisible = true;
+        if (spiderTarget >= boxes.size()) {
+            spiderTarget = 0;
+        }
+        RectF r = boxes.get(spiderTarget);
+        float tx = r.left + r.width() / 2f;
+        float ty = r.top - dp(2);
+        float dx = tx - spiderX;
+        float dy = ty - spiderY;
+        float dist = (float) Math.hypot(dx, dy);
+        if (dist < dp(2)) {
+            spiderPhase += 1f;
+            if (++spiderLinger > 18) {
+                spiderLinger = 0;
+                spiderTarget++;
+            }
+        } else {
+            float step = Math.min(dist, dp(9));
+            spiderX += dx / dist * step;
+            spiderY += dy / dist * step;
+            spiderHeading = (float) Math.atan2(dy, dx);
+            spiderPhase += step * 0.5f;
+        }
     }
 
     public void setReticle(boolean visible, float x, float y) {
@@ -161,6 +217,12 @@ public class SelectorOverlay extends View {
                 canvas.drawRoundRect(r.left, ty, r.left + tw, ty + dp(11), dp(2), dp(2), tagBg);
                 canvas.drawText(label, r.left + dp(3), ty + dp(8.4f), tagText);
             }
+        }
+
+        if (spiderVisible && !boxes.isEmpty()) {
+            RectF t = boxes.get(Math.min(spiderTarget, boxes.size() - 1));
+            spider.draw(canvas, t.right - dp(7), Math.max(dp(6), t.top) - dp(4), dp(3.4f),
+                    spiderPhase, spiderHeading, 0xFF9BE22D, 235);
         }
 
         if (reticleVisible) {
