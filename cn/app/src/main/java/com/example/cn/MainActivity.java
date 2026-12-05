@@ -146,6 +146,7 @@ public class MainActivity extends AppCompatActivity {
                     0xFF9BE22D);
         });
 
+        askForNotificationPermission();
         clock.post(tick);
         RunService.get().observe(observer);
         refreshBackendPill();
@@ -176,6 +177,33 @@ public class MainActivity extends AppCompatActivity {
         b.pillBackend.setText(web ? "WEBVIEW" : "HEADLESS");
         b.pillBackend.setBackgroundResource(web ? R.drawable.bg_tag_rose : R.drawable.bg_tag_mint);
         b.pillBackend.setTextColor(web ? 0xFFFF2D95 : 0xFF2EE6A8);
+    }
+
+    /**
+     * Android 13+ needs an explicit grant before the crawl foreground service can post its
+     * progress notification; without it the service still runs but stays silent.
+     */
+    private void askForNotificationPermission() {
+        if (android.os.Build.VERSION.SDK_INT < 33) {
+            return;
+        }
+        if (checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+        requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 41);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @androidx.annotation.NonNull String[] permissions,
+                                           @androidx.annotation.NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == 41) {
+            boolean granted = grantResults.length > 0
+                    && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            RunLog.info("shell", granted ? "crawl notifications enabled"
+                    : "crawl notifications declined · progress stays in-app");
+        }
     }
 
     public void refreshDrawerStats() {
