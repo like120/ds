@@ -85,6 +85,8 @@ public class EngineContractTest {
         assertEquals("b", nested.findFirst("div:nth-of-type(1) div:nth-of-type(2)").text());
         assertEquals("d", nested.findFirst("div:nth-of-type(2) div:nth-of-type(2)").text());
         assertTrue(doc.findAll("div.quote:nth-of-type(9)").isEmpty());
+        // :nth-last-of-type is accepted as an alias used by older recorded pipelines
+        assertEquals(1, doc.findAll("div.quote:nth-last-of-type(1)").size());
     }
 
     @Test

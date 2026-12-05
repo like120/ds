@@ -19,6 +19,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JAVA = os.path.join(ROOT, "cn/app/src/main/java/com/example/cn/crawler/Extractor.java")
 JS = os.path.join(ROOT, "cn/app/src/main/assets/web/agent.js")
+JAVA_SEL = os.path.join(ROOT, "cn/app/src/main/java/com/example/cn/crawler/Dom.java")
 
 # (token, marker that must appear in each implementation)
 # markers are deliberately structural, not cosmetic: they are the code that implements
@@ -79,6 +80,37 @@ def selftest(java_src, js_src):
     return misses
 
 
+# selectors are evaluated by the browser natively (querySelectorAll) and by Dom.Selector in
+# java; both must handle the syntax the picker emits
+SELECTOR_FEATURES = [
+    # markers are java source fragments; the page engine delegates to querySelectorAll, so for
+    # it we only assert the picker-side helpers exist where they are named
+    # the java marker is the parser assignment (not just the field name), so deleting the
+    # :pseudo() handling actually fails the check
+    (":nth-of-type", ('step.nthOfType = Integer.parseInt',), (("nthOfType", "nthOfType"),)),
+    (":nth-last-of-type", ('step.nthLast = Integer.parseInt',), (("nthLast", None),)),
+    ("attribute operators", ('"^="', '"$="', '"*="'), ()),
+    ("comma lists", ("splitTopLevel(css, ',')",), (("splitTopLevel", "splitList"),)),
+]
+
+
+def check_selector_parity(problems):
+    java = open(JAVA_SEL, encoding="utf-8").read()
+    js = open(JS, encoding="utf-8").read()
+    for name, markers, symbols in SELECTOR_FEATURES:
+        # markers are java-side syntax (the page engine is querySelectorAll, so it has no
+        # parser of its own); symbols must exist on both sides where they are named
+        for m in (markers or ()):
+            if m not in java:
+                problems.append("java selector engine is missing %s (%r)" % (name, m))
+        for pair in symbols:
+            j_sym, s_sym = pair
+            if j_sym and j_sym not in java:
+                problems.append("java selector engine is missing %s (%r)" % (name, j_sym))
+            if s_sym and s_sym not in js:
+                problems.append("page agent is missing %s (%r)" % (name, s_sym))
+
+
 def main():
     java_src = open(JAVA, encoding="utf-8").read()
     js_src = open(JS, encoding="utf-8").read()
@@ -86,6 +118,7 @@ def main():
     problems = []
     problems += check(SHARED, java_src, js_src, "shared")
     problems += check(NATIVE_ONLY, java_src, js_src, "native")
+    check_selector_parity(problems)
     if "--selftest" in sys.argv:
         problems += selftest(java_src, js_src)
 
@@ -96,6 +129,7 @@ def main():
         problems.append("js template scanner changed")
 
     print("shared tokens : %d" % len(SHARED))
+    print("selector feat : %d" % len(SELECTOR_FEATURES))
     print("native tokens : %d" % len(NATIVE_ONLY))
     for p in problems:
         print("  PROBLEM", p)

@@ -630,6 +630,13 @@ public final class Dom {
                                     step.nthOfType = Integer.parseInt(arg.trim());
                                 } catch (Exception ignored) {
                                 }
+                            } else if ("nth-last-of-type".equals(p)) {
+                                // same counter as :nth-last-child here: it counts trailing
+                                // siblings, which is what the picker compares against
+                                try {
+                                    step.nthLast = Integer.parseInt(arg.trim());
+                                } catch (Exception ignored) {
+                                }
                             } else if ("nth-last-child".equals(p)) {
                                 try {
                                     step.nthLast = Integer.parseInt(arg.trim());

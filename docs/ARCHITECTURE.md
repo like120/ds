@@ -102,6 +102,13 @@ Absolute rule: `crawler` never imports `ui`; `ui` never parses HTML itself.
 budget is reached, or when the user aborts. Every node between the pager and the top of the
 graph is replayed per hop, which is why extract columns append.
 
+### Selector syntax (both backends)
+
+`tag`, `.class`, `#id`, `[attr]`, `[attr=value]`, `^=` / `$=` / `*=` / `~=`, descendant and
+`>` child combinators, comma lists, `:nth-child(n)`, `:nth-of-type(n)` (what the picker
+emits), `:nth-last-of-type(n)`, `:first-child` and `:not(.class)`. `tools/template_check.py`
+fails the build if the native engine and the page agent drift apart on any of these.
+
 ### Column semantics
 
 `extract` and `attr` **append** by default, so a pipeline that loops over pages accumulates

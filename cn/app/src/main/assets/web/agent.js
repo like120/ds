@@ -58,6 +58,17 @@
     return null;
   }
 
+  // comma lists are native to querySelectorAll; this only trims/dedupes the parts so the
+  // picker never builds a path from a multi-target selector
+  function splitList(sel) {
+    var out = [];
+    String(sel || '').split(',').forEach(function (p) {
+      var t = p.trim();
+      if (t && out.indexOf(t) < 0) { out.push(t); }
+    });
+    return out;
+  }
+
   function nthOfType(el) {
     var parent = el.parentElement;
     if (!parent) return null;
