@@ -154,12 +154,33 @@ public final class GraphStore {
 
     // ------------------------------------------------------------------ runs
 
+    /** keep the archive bounded; newest records survive */
+    public static final int MAX_RUNS = 200;
+
+    private void trimRuns() {
+        List<RunRecord> runs = runs();
+        if (runs.size() <= MAX_RUNS) {
+            return;
+        }
+        int dropped = 0;
+        for (int i = MAX_RUNS; i < runs.size(); i++) {
+            File f = new File(runsDir, runs.get(i).id + ".json");
+            if (f.delete()) {
+                dropped++;
+            }
+        }
+        if (dropped > 0) {
+            RunLog.debug("store", "retention: dropped " + dropped + " old run record(s)");
+        }
+    }
+
     public void saveRun(RunRecord r) {
         if (r == null) {
             return;
         }
         try {
             write(new File(runsDir, r.id + ".json"), r.toJson().toString());
+            trimRuns();
         } catch (Exception e) {
             RunLog.warn("store", "run save failed: " + e.getMessage());
         }
@@ -247,6 +268,21 @@ public final class GraphStore {
         if (f.exists()) {
             f.delete();
         }
+    }
+
+    /** wipe the run archive (keeps the graphs themselves) */
+    public int clearRuns() {
+        int n = 0;
+        File[] files = runsDir.listFiles((dir, name) -> name.endsWith(".json"));
+        if (files != null) {
+            for (File f : files) {
+                if (f.delete()) {
+                    n++;
+                }
+            }
+        }
+        RunLog.info("store", "run archive cleared · " + n + " record(s)");
+        return n;
     }
 
     public File writeCsv(RunRecord r) {

@@ -55,6 +55,20 @@
             android:textColor="#FF04141A"
             android:textSize="9.5sp"
             android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btn_clear_runs"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_button_ghost"
+            android:fontFamily="monospace"
+            android:gravity="center"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="CLEAR"
+            android:textColor="@color/text_dim"
+            android:textSize="9.5sp" />
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView

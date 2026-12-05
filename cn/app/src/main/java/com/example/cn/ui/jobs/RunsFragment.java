@@ -64,8 +64,32 @@ public class RunsFragment extends Fragment {
                 ((MainActivity) getActivity()).launchSheet(all.isEmpty() ? null : all.get(0));
             }
         });
+        view.findViewById(R.id.btn_clear_runs).setOnClickListener(v -> confirmClear());
         RunService.get().observe(observer);
         reload();
+    }
+
+    private void confirmClear() {
+        if (store == null || !isAdded()) {
+            return;
+        }
+        int n = store.runs().size();
+        if (n == 0) {
+            RunLog.info("runs", "archive already empty");
+            return;
+        }
+        new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle("Clear run archive?")
+                .setMessage(n + " run record(s) will be deleted. Pipelines and exports are kept.")
+                .setNegativeButton("cancel", null)
+                .setPositiveButton("clear", (d, w) -> {
+                    store.clearRuns();
+                    reload();
+                    if (getActivity() instanceof MainActivity) {
+                        ((MainActivity) getActivity()).refreshDrawerStats();
+                    }
+                })
+                .show();
     }
 
     private void reload() {
