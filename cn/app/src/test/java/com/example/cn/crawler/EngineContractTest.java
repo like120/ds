@@ -3,6 +3,7 @@ package com.example.cn.crawler;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -90,8 +91,9 @@ public class EngineContractTest {
         assertEquals("\"beta\"", doc.findFirst("div.quote:nth-last-of-type(1) span.text").text());
         assertEquals(0, doc.findAll("div.quote:nth-last-of-type(2)").size());
         // a hyphenated pseudo must be parsed as one token, not silently dropped: if only
-        // letters were consumed, ":nth-of-type(2)" would degrade to every div
-        assertEquals("\"beta\"", doc.findFirst("div.nth-of-type-sanity, .quote:nth-of-type(2) .text").text());
+        // letters were consumed, ":nth-of-type(2)" would degrade to "the 2nd div child"
+        assertEquals(1, doc.findAll("div.quote:nth-of-type(2)").size());
+        assertNull(doc.findFirst("div.quote:nth-of-type(3)"));
     }
 
     @Test
