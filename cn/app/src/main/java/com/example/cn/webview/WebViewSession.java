@@ -187,6 +187,16 @@ public final class WebViewSession implements PageSession {
     }
 
     @Override
+    public long observedBytes() {
+        return web.bytesObserved;
+    }
+
+    @Override
+    public int observedRequests() {
+        return web.resourceCount;
+    }
+
+    @Override
     public String currentUrl() {
         return web.getUrl() == null ? "" : web.getUrl();
     }

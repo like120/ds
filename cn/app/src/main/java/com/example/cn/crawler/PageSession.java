@@ -31,5 +31,14 @@ public interface PageSession {
 
     String currentUrl();
 
+    /** bytes / requests observed by the page layer (0 when unknown) */
+    default long observedBytes() {
+        return 0L;
+    }
+
+    default int observedRequests() {
+        return 0;
+    }
+
     void close();
 }

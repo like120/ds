@@ -183,7 +183,9 @@ public class CrawlWebView extends WebView {
                     Integer cur = resourceByType.get(ext);
                     resourceByType.put(ext, cur == null ? 1 : cur + 1);
                     resourceCount++;
-                    bytesObserved += 512;
+                    // chromium does not expose per-request transfer sizes; estimate by type so
+                    // the dashboard figure stays in the right order of magnitude
+                    bytesObserved += estimateBytes(ext);
                 }
                 return null;
             }
@@ -306,6 +308,33 @@ public class CrawlWebView extends WebView {
     public void load(String url) {
         RunLog.net("nav", "load " + Fmt.clip(url, 140));
         loadUrl(url);
+    }
+
+    private static int estimateBytes(String ext) {
+        switch (ext) {
+            case "html":
+            case "htm":
+                return 48 * 1024;
+            case "js":
+                return 96 * 1024;
+            case "css":
+                return 18 * 1024;
+            case "png":
+            case "jpg":
+            case "jpeg":
+            case "webp":
+            case "gif":
+            case "svg":
+                return 64 * 1024;
+            case "woff":
+            case "woff2":
+            case "ttf":
+                return 32 * 1024;
+            case "json":
+                return 12 * 1024;
+            default:
+                return 6 * 1024;
+        }
     }
 
     public List<String> resourceSummary() {

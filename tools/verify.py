@@ -227,8 +227,19 @@ def check_foreground_service_permissions():
             err("AndroidManifest: foreground service without FOREGROUND_SERVICE permission")
 
 
+def check_observer_lifecycle():
+    for f in java_files():
+        txt = open(f, encoding="utf-8").read()
+        obs = txt.count("RunService.get().observe(")
+        un = txt.count("RunService.get().unobserve(")
+        if obs > un:
+            warn("%s: %d observe() but only %d unobserve() (listener leak)"
+                 % (os.path.basename(f), obs, un))
+
+
 def main():
     check_parse()
+    check_observer_lifecycle()
     check_foreground_service_permissions()
     check_layout_hygiene()
     check_manifest_classes()

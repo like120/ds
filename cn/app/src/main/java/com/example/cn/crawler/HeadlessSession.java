@@ -20,6 +20,8 @@ public final class HeadlessSession implements PageSession {
 
     private volatile CrawlPage page;
     private volatile String currentUrl = "";
+    private volatile long bytes;
+    private volatile int requests;
 
     public static boolean isWebView() {
         return false;
@@ -32,10 +34,22 @@ public final class HeadlessSession implements PageSession {
             HttpFetcher.Response r = HttpFetcher.get(url);
             page = new CrawlPage(url, r.url, r.status, r.body, r.bytes, r.elapsedMs, null);
             currentUrl = r.url;
+            bytes += r.bytes;
+            requests++;
             done.run();
         }, "headless-nav");
         t.setDaemon(true);
         t.start();
+    }
+
+    @Override
+    public long observedBytes() {
+        return bytes;
+    }
+
+    @Override
+    public int observedRequests() {
+        return requests;
     }
 
     @Override

@@ -313,6 +313,9 @@ public final class GraphRunner {
         ctx.visited.add(stripHash(liveUrl));
         record.requests++;
         ctx.requests++;
+        if (session.observedBytes() > 0) {
+            ctx.bytes = session.observedBytes();
+        }
         if (!ok) {
             throw new IllegalStateException("navigation timeout: " + Fmt.clip(url, 70));
         }
@@ -757,7 +760,9 @@ public final class GraphRunner {
         record.rows = ctx.rowCount();
         record.pages = ctx.pages;
         record.requests = ctx.requests;
-        record.bytes = ctx.bytes;
+        record.bytes = Math.max(ctx.bytes, session == null ? 0 : session.observedBytes());
+        record.requests = Math.max(record.requests,
+                session == null ? 0 : session.observedRequests());
         record.apiCalls = ctx.apiCalls;
         record.scriptRuns = ctx.scriptRuns;
         record.selectorMatches = ctx.selectorMatches;
