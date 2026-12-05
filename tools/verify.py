@@ -356,7 +356,8 @@ def check_resources():
     """every @type/name must exist, in xml, java and the manifest."""
     defined = _defined_resources()
     pattern = re.compile(r'@(?:\+)?(color|dimen|string|drawable|mipmap|style|id|layout|menu|'
-                         r'navigation|anim|xml|array|integer|bool|attr|plurals|fraction)'
+                         r'navigation|anim|xml|array|integer|bool|attr|plurals|fraction|'
+                         r'android:color|android:drawable|android:dimen|android:integer)'
                          r'/([\w.]+)')
     targets = glob.glob(os.path.join(SRC, "res", "**", "*.xml"), recursive=True)
     targets.append(os.path.join(SRC, "AndroidManifest.xml"))
@@ -365,6 +366,8 @@ def check_resources():
         txt = open(f, encoding="utf-8").read()
         for m in pattern.finditer(txt):
             typ, name = m.group(1), m.group(2)
+            if typ.startswith("android:"):
+                continue  # framework resources always exist
             if name in defined.get(typ, set()):
                 continue
             # R.<type>.<name> in java is covered by the same pattern
