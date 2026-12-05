@@ -308,6 +308,42 @@ def check_ui_string_language():
                  % (rel, i, text[:40]))
 
 
+def check_string_resources():
+    """Two aapt2/runtime traps that only show up on a device:
+    - leading/trailing spaces are dropped unless the value is quoted
+    - a getString(id, args) whose format specifiers do not match the given arg count"""
+    import xml.etree.ElementTree as ET_
+    path = os.path.join(SRC, "res", "values", "strings.xml")
+    try:
+        root = ET_.parse(path).getroot()
+    except Exception as e:
+        err("strings.xml is not parseable: %s" % e)
+        return
+    for el in root:
+        name, text = el.get("name"), (el.text or "")
+        if text != text.strip() and not text.startswith('"'):
+            err("strings.xml: %s has leading/trailing space — quote the value" % name)
+        if re.search(r"%\d\$[sd]", text) and "%1$" not in text:
+            warn("strings.xml: %s uses positional specifiers but not %%1$" % name)
+
+
+def check_app_r_import():
+    """`R.string.x` only resolves inside the base package: a class in a sub-package needs
+    `import com.example.cn.R;`. This is the exact javac error that broke the build:
+    "package R does not exist"."""
+    for f in java_files():
+        txt = open(f, encoding="utf-8").read()
+        pkg = re.search(r'^package\s+([\w.]+);', txt, re.M)
+        if not pkg or pkg.group(1) == "com.example.cn":
+            continue
+        if 'import com.example.cn.R;' in txt:
+            continue
+        code = re.sub(r'/\*.*?\*/', '', txt, flags=re.S)
+        code = re.sub(r'//[^\n]*', '', code)
+        if re.search(r'(?<![\w.])R\.(string|id|layout|drawable|color|dimen|style|menu|xml|array|plurals|integer|bool)\b', code):
+            err("%s: uses R.* but does not import com.example.cn.R" % os.path.relpath(f, ROOT))
+
+
 def check_foreground_service_permissions():
     man = os.path.join(SRC, "AndroidManifest.xml")
     txt = open(man, encoding="utf-8").read()
@@ -629,6 +665,8 @@ def main():
     check_layout_hygiene()
     check_hardcoded_ui_text()
     check_ui_string_language()
+    check_app_r_import()
+    check_string_resources()
     check_manifest_classes()
     check_unused_imports()
     check_imports()

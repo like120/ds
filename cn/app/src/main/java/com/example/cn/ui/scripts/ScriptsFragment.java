@@ -15,6 +15,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.example.cn.R;
 import com.example.cn.core.App;
 import com.example.cn.core.RunLog;
 import com.example.cn.crawler.Graph;

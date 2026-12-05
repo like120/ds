@@ -233,7 +233,7 @@
     <string name="st_finished">跑完了</string>
     <string name="st_running_lower">正在跑</string>
     <string name="st_webview">浏览器模式</string>
-    <string name="n_hosts_live"> 个网站 · 实时</string>
+    <string name="n_hosts_live">" 个网站 · 实时"</string>
 
     <string name="m_pages">页面</string>
     <string name="m_rows">行数</string>
@@ -246,8 +246,8 @@
     <string name="n_rows_count">行数 %1$d</string>
     <string name="n_req_count">请求 %1$d</string>
     <string name="n_runs_count">运行 %1$d</string>
-    <string name="n_nodes_suffix"> 步</string>
-    <string name="n_runs_prefix">运行 </string>
+    <string name="n_nodes_suffix">" 步"</string>
+    <string name="n_runs_prefix">"运行 "</string>
 
     <string name="sub_live">取点浏览器 · 在网页上点选</string>
     <string name="sub_studio">流程编辑器 · 拖步骤搭流程</string>
@@ -264,13 +264,13 @@
     <string name="e_no_timings">没有记录每步耗时</string>
     <string name="e_never_run">还没跑过</string>
     <string name="live_ready">网页已就绪</string>
-    <string name="live_loaded">网页打不开 · </string>
+    <string name="live_loaded">"网页打不开 · "</string>
     <string name="live_captured_title">标题：</string>
     <string name="live_picker_hint">点选已打开 · 在网页上点一下</string>
     <string name="live_abort_done">正在停下…</string>
     <string name="live_no_owner">这个窗口不负责当前这次运行</string>
     <string name="live_only_scope">别的抓取还在跑，这里只能看不能抓</string>
-    <string name="live_launch">准备跑一个 </string>
+    <string name="live_launch">"准备跑一个 "</string>
     <string name="wall_no_selection">还没选流程</string>
     <string name="wall_in_flight">已经有一个在跑了</string>
     <string name="wall_need_window">浏览器模式要开普通窗口看</string>
@@ -295,7 +295,7 @@
     <string name="t_extract_failed">抓取失败：</string>
     <string name="t_append_ok">已经加进「</string>
     <string name="t_append_ok_tail">」· 去编辑器里看看</string>
-    <string name="t_load_failed">网页打不开 · </string>
+    <string name="t_load_failed">"网页打不开 · "</string>
     <string name="f_timing_footer">命中 %1$d 个元素 · %2$d 次脚本 · 共 %3$s</string>
     <string name="about_title">关于</string>
     <string name="about_body">让你在手机上看得到、点得着的网页采集工具。</string>

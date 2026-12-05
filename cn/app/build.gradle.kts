@@ -60,6 +60,9 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // the sources and res/ are UTF-8 (Chinese UI strings); without this javac falls back
+        // to the build host's charset and mangles them on non-UTF-8 machines
+        encoding = "UTF-8"
     }
 
     buildTypes {

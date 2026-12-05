@@ -10,6 +10,7 @@ import android.widget.FrameLayout;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.example.cn.R;
 import com.example.cn.core.App;
 import com.example.cn.core.Fmt;
 import com.example.cn.core.RunLog;
