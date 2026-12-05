@@ -415,6 +415,37 @@ def check_view_bindings():
                            field, child))
 
 
+def check_custom_views():
+    """layouts inflate custom views reflectively: the class and its (Context, AttributeSet)
+    constructor must exist, and every app:* attribute must be declared."""
+    attrs = set()
+    for f in glob.glob(os.path.join(SRC, "res", "values", "*.xml")):
+        attrs.update(re.findall(r'<attr name="(\w+)"', open(f, encoding="utf-8").read()))
+    for f in glob.glob(os.path.join(SRC, "res", "layout*", "*.xml")):
+        txt = open(f, encoding="utf-8").read()
+        for m in re.finditer(r'<([a-z][\w.]*\.[A-Z]\w*)\b', txt):
+            cls = m.group(1)
+            if cls.startswith(("android.", "androidx.", "com.google.android.")):
+                continue  # library views are provided by the dependencies
+            path = os.path.join(SRC, "java", *cls.split(".")[:-1], cls.split(".")[-1] + ".java")
+            if not os.path.exists(path):
+                err("%s: %s has no source file" % (os.path.basename(f), cls))
+                continue
+            src = open(path, encoding="utf-8").read()
+            simple = cls.split(".")[-1]
+            if not re.search(r'public\s+' + simple + r'\s*\(\s*Context[^)]*\)', src):
+                err("%s: %s has no (Context, AttributeSet) constructor" % (os.path.basename(f), simple))
+        for m in re.finditer(r'app:(\w+)=', txt):
+            name = m.group(1)
+            if name not in attrs and name not in (
+                    "navGraph", "menu", "itemTextColor", "itemIconTint", "itemBackground",
+                    "headerLayout", "defaultNavHost", "tint", "layoutManager", "spanCount",
+                    "srcCompat", "backgroundTint", "rippleColor", "cardBackgroundColor",
+                    "strokeColor", "strokeWidth", "cornerRadius", "elevationOverlayEnabled"):
+                err("%s: app:%s is not declared in res/values/attrs.xml"
+                    % (os.path.basename(f), name))
+
+
 def check_build_inputs():
     """things aapt/gradle reject before a single line of java compiles."""
     res = os.path.join(SRC, "res")
@@ -456,6 +487,7 @@ def main():
     check_resources()
     check_view_bindings()
     check_build_inputs()
+    check_custom_views()
     check_pseudo_scanners()
     check_self_recursion()
     check_foreground_service_permissions()
