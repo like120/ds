@@ -718,8 +718,13 @@ public final class GraphRunner {
         record.scriptRuns++;
         String v = out[0];
         RunContext.Column col = ctx.column(field);
-        col.values.clear();
+        // same rule as extract/attr: a scripted value collected on every page accumulates,
+        // unless the node explicitly asks to replace
+        if ("replace".equals(n.get("mode", "append"))) {
+            col.values.clear();
+        }
         col.values.add(Fmt.clip(v, 500));
+        enforceRowCap(col);
         RunLog.data("js", field + " ⇐ " + Fmt.clip(v, 120));
         n.extra.put("__note", Fmt.clip(v, 40));
         return -1;

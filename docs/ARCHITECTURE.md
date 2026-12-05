@@ -95,6 +95,13 @@ Absolute rule: `crawler` never imports `ui`; `ui` never parses HTML itself.
 | `script` | page JS, structured probes | `script`, `field` |
 | `cond` | gate the pipeline | `expr`, `onFalse` |
 
+### Pagination
+
+`paginate` performs up to `maxPages - 1` hops: the page it runs on is the first of the
+`maxPages` documents. Hops stop early on a missing/duplicate next link, when the run page
+budget is reached, or when the user aborts. Every node between the pager and the top of the
+graph is replayed per hop, which is why extract columns append.
+
 ### Column semantics
 
 `extract` and `attr` **append** by default, so a pipeline that loops over pages accumulates
