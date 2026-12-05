@@ -41,7 +41,7 @@ public final class CrawlService extends Service implements RunService.Observer {
                 ctx.startService(i);
             }
         } catch (Throwable t) {
-            RunLog.warn("service", "foreground service refused: " + t.getMessage());
+            RunLog.warn("service", "后台服务没起来：" + t.getMessage());
         }
     }
 
@@ -67,7 +67,7 @@ public final class CrawlService extends Service implements RunService.Observer {
         super.onCreate();
         active = true;
         createChannel();
-        startForegroundInternal("crawl starting", 0);
+        startForegroundInternal("开始抓取", 0);
         RunService.get().observe(this);
     }
 
@@ -94,7 +94,7 @@ public final class CrawlService extends Service implements RunService.Observer {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         NotificationCompat.Builder b = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_bolt)
-                .setContentTitle("SIGNAL/DECK · crawl running")
+                .setContentTitle("正在抓取")
                 .setContentText(text)
                 .setContentIntent(pi)
                 .setOngoing(true)
@@ -118,7 +118,7 @@ public final class CrawlService extends Service implements RunService.Observer {
                 startForeground(41, n);
             }
         } catch (Throwable t) {
-            RunLog.warn("service", "startForeground failed: " + t.getMessage());
+            RunLog.warn("service", "切成前台服务失败：" + t.getMessage());
         }
     }
 
@@ -137,7 +137,7 @@ public final class CrawlService extends Service implements RunService.Observer {
 
     @Override
     public void onStarted(com.example.cn.crawler.Graph graph, RunRecord record) {
-        update((graph == null ? "pipeline" : graph.name) + " · engine attached", 0);
+        update((graph == null ? "pipeline" : graph.name) + " · 引擎已就绪", 0);
     }
 
     @Override
@@ -149,14 +149,14 @@ public final class CrawlService extends Service implements RunService.Observer {
     @Override
     public void onFinished(RunRecord record) {
         if (record != null) {
-            RunLog.debug("service", "run " + record.id + " finished, foreground released");
+            RunLog.debug("service", "运行 " + record.id + " 结束，已退出前台");
         }
         stopSelf();
     }
 
     @Override
     public void onAborted() {
-        RunLog.warn("service", "crawl aborted, service shutting down");
+        RunLog.warn("service", "抓取被中止，服务正在关闭");
     }
 
     @Override
@@ -172,7 +172,7 @@ public final class CrawlService extends Service implements RunService.Observer {
         if (nm != null) {
             nm.cancel(41);
         }
-        RunLog.debug("service", "crawl service stopped");
+        RunLog.debug("service", "抓取服务已停止");
         super.onDestroy();
     }
 }

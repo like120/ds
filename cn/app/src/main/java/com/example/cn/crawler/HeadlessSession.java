@@ -79,7 +79,7 @@ public final class HeadlessSession implements PageSession {
         for (int i = 0; i < out.length; i++) {
             out[i] = els.get(i).text();
         }
-        RunLog.data("probe", "texts(" + selector + ") → " + out.length);
+        RunLog.data("probe", "取文本(" + selector + ") → " + out.length + " 个");
         cb.onResult(out, null);
     }
 
@@ -96,7 +96,7 @@ public final class HeadlessSession implements PageSession {
             String v = els.get(i).attr(attr);
             out[i] = "href".equals(attr) || "src".equals(attr) ? p.resolve(v) : v;
         }
-        RunLog.data("probe", "attr(" + selector + " @" + attr + ") → " + out.length);
+        RunLog.data("probe", "取属性(" + selector + " @" + attr + ") → " + out.length + " 个");
         cb.onResult(out, null);
     }
 
@@ -174,7 +174,7 @@ public final class HeadlessSession implements PageSession {
             cb.onResult("", e.getMessage());
             return;
         }
-        RunLog.warn("js", "headless engine cannot run arbitrary js: " + s);
+        RunLog.warn("js", "极速模式跑不了 JavaScript：" + s);
         cb.onResult("", "headless engine: use a webview session for javascript");
     }
 

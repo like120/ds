@@ -20,7 +20,7 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="back"
+            android:contentDescription="@string/a11y_back"
             android:rotation="180"
             android:src="@drawable/ic_chevron"
             app:tint="@color/text_mid" />
@@ -38,7 +38,7 @@
                 android:ellipsize="middle"
                 android:fontFamily="monospace"
                 android:maxLines="1"
-                android:text="webview runner"
+                android:text="@string/browser_runner"
                 android:textColor="@color/text_hi"
                 android:textSize="11sp"
                 android:textStyle="bold" />
@@ -50,7 +50,7 @@
                 android:ellipsize="middle"
                 android:fontFamily="monospace"
                 android:maxLines="1"
-                android:text="—"
+                android:text="@string/ui_dash"
                 android:textColor="@color/text_dim"
                 android:textSize="8sp" />
         </LinearLayout>
@@ -64,7 +64,7 @@
             android:gravity="center"
             android:paddingStart="10dp"
             android:paddingEnd="10dp"
-            android:text="PICK"
+            android:text="@string/browser_pick"
             android:textColor="@color/neon_rose"
             android:textSize="9sp" />
 
@@ -74,7 +74,7 @@
             android:layout_height="38dp"
             android:layout_marginStart="2dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="reload"
+            android:contentDescription="@string/a11y_reload"
             android:src="@drawable/ic_refresh"
             app:tint="@color/text_mid" />
     </LinearLayout>
@@ -127,7 +127,7 @@
                 android:ellipsize="end"
                 android:fontFamily="monospace"
                 android:maxLines="1"
-                android:text="idle"
+                android:text="@string/ui_idle"
                 android:textColor="@color/neon_cyan"
                 android:textSize="9sp" />
 
@@ -136,7 +136,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:text="LOGS ▲"
+                android:text="@string/browser_logs"
                 android:textColor="@color/text_low"
                 android:textSize="8.5sp" />
 
@@ -150,7 +150,7 @@
                 android:gravity="center"
                 android:paddingStart="10dp"
                 android:paddingEnd="10dp"
-                android:text="ABORT"
+                android:text="@string/browser_abort"
                 android:textColor="@color/neon_red"
                 android:textSize="8.5sp" />
         </LinearLayout>

@@ -1,67 +1,278 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SIGNAL/DECK</string>
-    <string name="app_tagline">visual crawl studio</string>
+    <string name="app_name">信号台</string>
+    <string name="nav_header_title_big">信号台</string>
+    <string name="app_tagline">看得见的网页采集工作台</string>
 
-    <string name="navigation_drawer_open">Open navigation drawer</string>
-    <string name="navigation_drawer_close">Close navigation drawer</string>
-    <string name="nav_header_title">SIGNAL/DECK</string>
-    <string name="nav_header_subtitle">scope.lab / crawl ops</string>
-    <string name="nav_header_desc">Navigation header</string>
-    <string name="action_settings">Settings</string>
+    <string name="navigation_drawer_open">打开侧边栏</string>
+    <string name="navigation_drawer_close">关闭侧边栏</string>
+    <string name="nav_header_title">信号台</string>
+    <string name="nav_header_subtitle">在本机画流程 · 点着网页抓数据</string>
+    <string name="nav_header_desc">侧边栏标题</string>
+    <string name="action_settings">设置</string>
 
-    <string name="menu_home">Deck</string>
-    <string name="menu_gallery">Graphs</string>
-    <string name="menu_slideshow">Telemetry</string>
-    <string name="menu_live">Live Scope</string>
-    <string name="menu_runs">Runs</string>
-    <string name="menu_scripts">Scripts</string>
-    <string name="menu_settings">Settings</string>
+    <string name="menu_home">操作台</string>
+    <string name="menu_gallery">流程库</string>
+    <string name="menu_slideshow">统计</string>
+    <string name="menu_live">取点浏览器</string>
+    <string name="menu_runs">运行记录</string>
+    <string name="menu_scripts">脚本</string>
+    <string name="menu_settings">设置</string>
 
-    <!-- deck -->
-    <string name="deck_title">OPS DECK</string>
-    <string name="deck_subtitle">real crawl fabric · webview scope · graph recorder</string>
-    <string name="deck_run">RUN STUDIO</string>
-    <string name="deck_live">LIVE SCOPE</string>
-    <string name="deck_new_graph">NEW GRAPH</string>
-    <string name="deck_health">FABRIC HEALTH</string>
-    <string name="deck_feeds">FEEDS</string>
-    <string name="deck_recent">RECENT RUNS</string>
+    <!-- 操作台 -->
+    <string name="deck_title">操作台</string>
+    <string name="deck_subtitle">一览：正在跑什么、抓到了多少、接下来做什么</string>
+    <string name="deck_run">去编辑器</string>
+    <string name="deck_live">取点浏览器</string>
+    <string name="deck_new_graph">新建流程</string>
+    <string name="deck_health">运行状态</string>
+    <string name="deck_feeds">现成流程</string>
+    <string name="deck_recent">最近运行</string>
 
-    <!-- graph studio -->
-    <string name="studio_title">GRAPH STUDIO</string>
-    <string name="studio_palette">NODE PALETTE</string>
-    <string name="studio_inspector">INSPECTOR</string>
-    <string name="studio_console">CONSOLE</string>
-    <string name="studio_play">EXECUTE</string>
-    <string name="studio_stop">ABORT</string>
-    <string name="studio_pick">PICK ON PAGE</string>
-    <string name="studio_save">SAVE</string>
-    <string name="studio_validate">VALIDATE</string>
+    <!-- 流程编辑器 -->
+    <string name="studio_title">流程编辑器</string>
+    <string name="studio_palette">步骤清单</string>
+    <string name="studio_inspector">这一步的设置</string>
+    <string name="studio_console">运行日志</string>
+    <string name="studio_play">开始运行</string>
+    <string name="studio_stop">停</string>
+    <string name="studio_pick">在网页上点选</string>
+    <string name="studio_save">保存</string>
+    <string name="studio_validate">检查一下</string>
 
-    <!-- live scope -->
-    <string name="live_title">LIVE SCOPE</string>
-    <string name="live_url_hint">https://example.com</string>
-    <string name="live_pick_hint">Tap an element on the page to capture a selector</string>
+    <!-- 取点浏览器 -->
+    <string name="live_title">取点浏览器</string>
+    <string name="live_url_hint">在这里输入网址，例如 https://example.com</string>
+    <string name="live_default_url" translatable="false">https://quotes.toscrape.com/</string>
+    <string name="limit_max_pages_default" translatable="false">60</string>
+    <string name="limit_max_rows_default" translatable="false">400</string>
+    <string name="limit_delay_default" translatable="false">250</string>
+    <string name="live_pick_hint">打开“点选”后，在网页上点一下要抓的地方</string>
 
-    <!-- wall mode -->
-    <string name="wall_title">WALL MODE</string>
-    <string name="wall_run">RUN</string>
-    <string name="wall_exit">EXIT</string>
+    <!-- 大屏模式 -->
+    <string name="wall_title">大屏模式</string>
+    <string name="wall_run">运行</string>
+    <string name="wall_exit">退出</string>
 
-    <!-- live selection -->
-    <string name="live_back">Back</string>
-    <string name="live_reload">Reload</string>
-    <string name="live_pick_toggle">Toggle element picker</string>
+    <!-- 取点 -->
+    <string name="live_back">后退</string>
+    <string name="live_reload">刷新</string>
+    <string name="live_pick_toggle">开关“点选”</string>
 
-    <!-- errors / empty states -->
-    <string name="err_no_pipeline">No pipeline available</string>
-    <string name="err_busy">A crawl is already running</string>
-    <string name="empty_runs">No runs yet · execute a pipeline to populate the archive</string>
-    <string name="empty_graphs">No pipelines yet · build one in the studio or import JSON</string>
-    <string name="empty_scripts">Nothing selected</string>
+    <!-- 出错 / 空白页 -->
+    <string name="err_no_pipeline">还没有可用的流程</string>
+    <string name="err_busy">已经有一个抓取在跑了</string>
+    <string name="empty_runs">还没有运行记录。跑一次流程，这里就会有内容</string>
+    <string name="empty_graphs">还没有流程。去编辑器里画一个，或者导入一份 JSON</string>
+    <string name="empty_scripts">还没选中任何内容</string>
 
-    <!-- notifications -->
-    <string name="chan_runs_name">Crawl runs</string>
-    <string name="chan_runs_desc">Execution progress and failures of crawl graphs</string>
+    <!-- 通知 -->
+    <string name="chan_runs_name">抓取任务</string>
+    <string name="chan_runs_desc">流程运行的进度和报错</string>
+
+    <!-- ================= 界面上的短标签 ================= -->
+    <!-- 通用 -->
+    <string name="ui_dash">—</string>
+    <string name="ui_zero">0</string>
+    <string name="ui_ok">成功</string>
+    <string name="ui_new">未运行</string>
+    <string name="ui_ready">就绪</string>
+    <string name="ui_idle">空闲</string>
+    <string name="ui_clear">清空</string>
+    <string name="ui_cancel">取消</string>
+    <string name="ui_close">关闭</string>
+    <string name="ui_confirm">确定</string>
+    <string name="ui_hide">收起</string>
+    <string name="ui_run">运行</string>
+    <string name="ui_edit">改</string>
+    <string name="ui_pipeline">流程</string>
+    <string name="ui_node">步骤</string>
+    <string name="ui_action">动作</string>
+    <string name="ui_plus">+</string>
+    <string name="ui_https">https://</string>
+    <string name="ui_clock">00:00:00</string>
+    <string name="ui_session_clock">本次 00:00</string>
+    <string name="ui_inf">信息</string>
+
+    <!-- 底部状态条 -->
+    <string name="status_idle">一切空闲 · 随时可以开始</string>
+
+    <!-- 操作台 -->
+    <string name="home_studio">编辑器</string>
+    <string name="home_fabric_map">这台手机在抓什么</string>
+    <string name="home_fabric_note">示例 · 还没跑过</string>
+    <string name="home_fabric_pct">—</string>
+    <string name="home_active_pipeline">当前的流程</string>
+    <string name="home_no_pipeline">还没选流程</string>
+    <string name="home_zero_nodes">0 步</string>
+    <string name="home_edit_graph">改这个流程</string>
+    <string name="home_all">全部 ›</string>
+    <string name="home_history">历史 ›</string>
+    <string name="home_event_stream">运行日志</string>
+    <string name="metric_pages">页面</string>
+    <string name="metric_rows">行数</string>
+    <string name="metric_reqs">请求</string>
+
+    <!-- 流程库 -->
+    <string name="gallery_title">流程库</string>
+    <string name="gallery_count">0 个流程</string>
+    <string name="gallery_open_studio">打开编辑器</string>
+    <string name="gallery_empty_name">— 还没有流程 —</string>
+    <string name="gallery_empty_hint">点“新建流程”开始</string>
+
+    <!-- 运行记录 -->
+    <string name="runs_title">运行记录</string>
+    <string name="runs_count">0 次运行 · 0 行</string>
+    <string name="runs_new">新建运行</string>
+    <string name="runs_empty">还没有运行记录\n\n去操作台或编辑器\n跑一次流程</string>
+    <string name="runs_clear_title">清空运行记录？</string>
+
+    <!-- 运行详情 -->
+    <string name="run_csv">导出 CSV</string>
+    <string name="run_json">导出 JSON</string>
+    <string name="run_share">分享</string>
+    <string name="run_data_preview">抓到的数据</string>
+    <string name="run_node_timings">每步耗时</string>
+    <string name="run_log">运行日志</string>
+    <string name="run_not_found">找不到这次运行</string>
+    <string name="run_no_table">这次没有抓到表格形式的数据</string>
+    <string name="run_no_timings">没有记录每步耗时</string>
+    <string name="run_export_ready">导出完成</string>
+
+    <!-- 统计 -->
+    <string name="telemetry_title">统计</string>
+    <string name="telemetry_sub">所有运行合在一起看</string>
+    <string name="telemetry_nodes">各步骤用了多少次</string>
+    <string name="telemetry_domains">都访问了哪些网站</string>
+    <string name="telemetry_throughput">速度</string>
+    <string name="telemetry_rate">行 / 秒</string>
+    <string name="metric_runs">运行次数</string>
+    <string name="metric_traffic">流量</string>
+
+    <!-- 设置 -->
+    <string name="settings_title">设置</string>
+    <string name="settings_sub">抓取方式 · 数量上限 · 调试选项</string>
+    <string name="settings_backend">抓取方式</string>
+    <string name="settings_backend_headless">极速模式</string>
+    <string name="settings_backend_headless_desc">直接下载网页源码再解析\n最快，也最省流量\n看不懂网页里的脚本</string>
+    <string name="settings_backend_webview">浏览器模式</string>
+    <string name="settings_backend_webview_desc">像真人一样打开网页\n网页里的脚本能跑\n慢一些，但什么都能抓</string>
+    <string name="settings_limits">数量上限</string>
+    <string name="settings_max_pages">一次最多翻几页</string>
+    <string name="settings_max_rows">每列最多几行</string>
+    <string name="settings_delay">每次请求间隔（毫秒）</string>
+    <string name="settings_keep_awake">运行时屏幕不熄灭</string>
+    <string name="settings_debug">调试选项</string>
+    <string name="settings_mirror_console">把网页自己的报错也记下来</string>
+    <string name="settings_overlays">选中时高亮页面上匹配的元素</string>
+    <string name="settings_storage">存储</string>
+    <string name="settings_wipe">清空运行记录</string>
+    <string name="settings_clear_cookies">清除登录状态</string>
+    <string name="settings_reset">恢复默认设置</string>
+    <string name="settings_confirm_title">确定吗？</string>
+
+    <!-- 取点浏览器 -->
+    <string name="live_captured">刚点的这个元素</string>
+    <string name="live_matches">0 个匹配</string>
+    <string name="live_hint">— 点上面的“点选”按钮，再去网页上点一下 —</string>
+    <string name="live_preview">先抓几条看看</string>
+    <string name="live_to_graph">加进流程</string>
+    <string name="live_extract_now">立刻抓一次</string>
+    <string name="live_page_info">这张网页</string>
+    <string name="live_page_ready">网页已就绪</string>
+    <string name="live_picking">点选已打开 · 在网页上点一下</string>
+    <string name="live_picker_idle">点选已关闭</string>
+    <string name="live_aborting">正在停下…</string>
+    <string name="live_not_owner">这个窗口不负责当前这次运行</string>
+    <string name="live_load_failed">网页打不开 · </string>
+    <string name="live_busy">别的抓取还在跑，这里只能看不能抓</string>
+    <string name="live_launching">准备跑一个 </string>
+    <string name="live_nodes_suffix"> 步的流程</string>
+    <string name="live_picked">已选中 </string>
+    <string name="live_run_done">跑完了 · </string>
+    <string name="live_run_label">这次运行 </string>
+    <string name="browser_runner">浏览器里跑</string>
+    <string name="browser_pick">点选</string>
+    <string name="browser_logs">日志 ▲</string>
+    <string name="browser_abort">停</string>
+
+    <!-- 编辑器 -->
+    <string name="editor_nodes_unsaved">0 步 · 未保存</string>
+    <string name="editor_hint">点一个步骤看它怎么设 · 按住可以拖动</string>
+    <string name="editor_inspector">这一步的设置</string>
+    <string name="editor_append_node">加一个步骤</string>
+    <string name="editor_rename_title">给流程起个名字</string>
+    <string name="editor_rename">重命名</string>
+
+    <!-- 启动面板 -->
+    <string name="launch_title">开始运行</string>
+    <string name="launch_pipeline">流程</string>
+    <string name="launch_nodes">0 步</string>
+    <string name="launch_render">用浏览器模式跑</string>
+    <string name="launch_choose">选一个流程</string>
+    <string name="launch_execute">开始</string>
+
+    <!-- 系统菜单 -->
+    <string name="sys_title">系统</string>
+    <string name="sys_settings">设置与上限</string>
+    <string name="sys_clear_log">清空日志</string>
+    <string name="sys_open_live">打开取点浏览器（示例网站）</string>
+    <string name="sys_abort">停下当前的抓取</string>
+    <string name="sys_about">关于本版本</string>
+    <string name="about_title">关于</string>
+    <string name="about_body">让你在手机上看得到、点得着的网页采集工具。</string>
+    <string name="about_privacy">数据只存在这台手机上，不上传任何地方。</string>
+    <string name="about_hint">请只抓取允许抓取的公开网页，遵守对方网站的规定。</string>
+
+    <!-- 脚本库 -->
+    <string name="scripts_title">脚本库</string>
+    <string name="scripts_sub">导入导出流程 JSON · 查步骤说明</string>
+    <string name="scripts_export_all">全部导出</string>
+    <string name="scripts_import">导入 JSON</string>
+    <string name="scripts_import_title">导入流程 JSON</string>
+    <string name="scripts_import_go">导入</string>
+    <string name="scripts_samples">+ 示例流程</string>
+    <string name="scripts_source">流程原文（JSON）</string>
+    <string name="scripts_node_ref">步骤说明</string>
+    <string name="scripts_tokens">数据写法</string>
+
+    <!-- 列表项 -->
+    <string name="item_no_url">还没填网址</string>
+    <string name="item_flow_short">打开 › 选列表</string>
+    <string name="item_flow_long">打开 › 选列表 › 抓数据</string>
+    <string name="item_rows_zero">0 行</string>
+    <string name="item_confirmed">已确认</string>
+    <string name="item_never_run">还没跑过</string>
+    <string name="item_metrics_zero">0 行 · 0 页 · 0 秒</string>
+    <string name="item_timing_ms">0 毫秒</string>
+
+    <!-- 大屏 -->
+    <string name="wall_brand">信号台 · 大屏</string>
+    <string name="wall_no_pipeline">没选流程</string>
+    <string name="wall_graph">流程长什么样</string>
+    <string name="wall_source">流程原文</string>
+    <string name="wall_pages">页面 </string>
+    <string name="wall_rows">行数 </string>
+    <string name="wall_req">请求 </string>
+    <string name="wall_none">还没选流程</string>
+    <string name="wall_busy">已经有一个在跑了</string>
+    <string name="wall_webview_na">浏览器模式要开普通窗口看</string>
+    <string name="wall_running">正在跑</string>
+
+    <!-- 运行状态 -->
+    <string name="state_running">运行中</string>
+    <string name="state_aborting">正在停</string>
+    <string name="state_busy">忙</string>
+    <string name="state_empty">空</string>
+    <string name="state_webview">浏览器模式</string>
+    <string name="state_ok">成功</string>
+    <string name="state_error">出错</string>
+    <string name="state_stopped">已停</string>
+
+    <!-- 无障碍朗读（读屏软件念出来的词） -->
+    <string name="a11y_back">后退</string>
+    <string name="a11y_go">前往</string>
+    <string name="a11y_reload">刷新</string>
+    <string name="a11y_zoom">缩放</string>
+    <string name="a11y_autolayout">自动排版</string>
 </resources>

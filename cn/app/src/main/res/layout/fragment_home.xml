@@ -61,7 +61,7 @@
                 android:paddingTop="4dp"
                 android:paddingEnd="8dp"
                 android:paddingBottom="4dp"
-                android:text="SESSION 00:00"
+                android:text="@string/ui_session_clock"
                 android:textColor="@color/text_mid"
                 android:textSize="8sp" />
         </LinearLayout>
@@ -93,7 +93,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="monospace"
                     android:letterSpacing="0.16"
-                    android:text="FABRIC MAP"
+                    android:text="@string/home_fabric_map"
                     android:textColor="@color/text_hi"
                     android:textSize="10sp"
                     android:textStyle="bold" />
@@ -104,7 +104,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="1dp"
                     android:fontFamily="monospace"
-                    android:text="5 hosts · live"
+                    android:text="@string/home_fabric_note"
                     android:textColor="@color/text_dim"
                     android:textSize="8sp" />
             </LinearLayout>
@@ -130,7 +130,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:fontFamily="monospace"
-                    android:text="82% OK"
+                    android:text="@string/home_fabric_pct"
                     android:textColor="@color/neon_mint"
                     android:textSize="8.5sp" />
             </LinearLayout>
@@ -226,7 +226,7 @@
                     android:layout_marginTop="6dp"
                     android:fontFamily="monospace"
                     android:letterSpacing="0.1"
-                    android:text="STUDIO"
+                    android:text="@string/home_studio"
                     android:textColor="@color/text_hi"
                     android:textSize="10sp"
                     android:textStyle="bold" />
@@ -283,7 +283,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="ACTIVE PIPELINE"
+                android:text="@string/home_active_pipeline"
                 style="@style/Text.App.PanelTitle" />
 
             <TextView
@@ -296,7 +296,7 @@
                 android:paddingTop="2dp"
                 android:paddingEnd="7dp"
                 android:paddingBottom="2dp"
-                android:text="READY"
+                android:text="@string/ui_ready"
                 android:textColor="@color/neon_mint"
                 android:textSize="8sp" />
         </LinearLayout>
@@ -331,7 +331,7 @@
                         android:ellipsize="end"
                         android:fontFamily="monospace"
                         android:maxLines="1"
-                        android:text="no pipeline selected"
+                        android:text="@string/home_no_pipeline"
                         android:textColor="@color/text_hi"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -341,7 +341,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
-                        android:text="0 NODES"
+                        android:text="@string/home_zero_nodes"
                         android:textColor="@color/text_low"
                         android:textSize="9sp" />
                 </LinearLayout>
@@ -352,7 +352,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:fontFamily="monospace"
-                    android:text="—"
+                    android:text="@string/ui_dash"
                     android:textColor="@color/neon_cyan"
                     android:textSize="9sp" />
 
@@ -364,7 +364,7 @@
                     android:ellipsize="middle"
                     android:fontFamily="monospace"
                     android:maxLines="1"
-                    android:text="—"
+                    android:text="@string/ui_dash"
                     android:textColor="@color/text_dim"
                     android:textSize="8.5sp" />
 
@@ -409,7 +409,7 @@
                         android:letterSpacing="0.1"
                         android:paddingStart="14dp"
                         android:paddingEnd="14dp"
-                        android:text="EDIT GRAPH"
+                        android:text="@string/home_edit_graph"
                         android:textColor="@color/text_hi"
                         android:textSize="10sp" />
 
@@ -446,7 +446,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:text="ALL ›"
+                android:text="@string/home_all"
                 android:textColor="@color/neon_cyan"
                 android:textSize="9sp" />
         </LinearLayout>
@@ -479,7 +479,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:text="HISTORY ›"
+                android:text="@string/home_history"
                 android:textColor="@color/neon_cyan"
                 android:textSize="9sp" />
         </LinearLayout>
@@ -504,7 +504,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="EVENT STREAM"
+                android:text="@string/home_event_stream"
                 style="@style/Text.App.PanelTitle" />
 
             <TextView
@@ -512,7 +512,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:text="CLEAR"
+                android:text="@string/ui_clear"
                 android:textColor="@color/text_low"
                 android:textSize="9sp" />
         </LinearLayout>

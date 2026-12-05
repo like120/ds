@@ -46,7 +46,7 @@
                 android:inputType="textUri"
                 android:maxLines="1"
                 android:selectAllOnFocus="true"
-                android:text="https://quotes.toscrape.com/"
+                android:text="@string/live_default_url"
                 android:textColor="@color/text_hi"
                 android:textColorHint="@color/text_dim"
                 android:textSize="11sp" />
@@ -56,7 +56,7 @@
                 android:layout_width="34dp"
                 android:layout_height="34dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="go"
+                android:contentDescription="@string/a11y_go"
                 android:src="@drawable/ic_chevron"
                 app:tint="@color/neon_mint" />
         </LinearLayout>
@@ -124,7 +124,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:text="CANCEL"
+                android:text="@string/ui_cancel"
                 android:textColor="@color/neon_rose"
                 android:textSize="9sp"
                 android:textStyle="bold" />
@@ -152,7 +152,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="CAPTURED SAMPLE"
+                android:text="@string/live_captured"
                 style="@style/Text.App.PanelTitle" />
 
             <TextView
@@ -160,7 +160,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:text="0 matches"
+                android:text="@string/live_matches"
                 android:textColor="@color/neon_mint"
                 android:textSize="9sp" />
         </LinearLayout>
@@ -174,7 +174,7 @@
             android:fontFamily="monospace"
             android:minHeight="38dp"
             android:padding="8dp"
-            android:text="— tap PICK to sample an element —"
+            android:text="@string/live_hint"
             android:textColor="@color/neon_rose"
             android:textSize="9.5sp" />
 
@@ -227,7 +227,7 @@
                     android:letterSpacing="0.08"
                     android:paddingStart="13dp"
                     android:paddingEnd="13dp"
-                    android:text="PREVIEW"
+                    android:text="@string/live_preview"
                     android:textColor="@color/text_hi"
                     android:textSize="9.5sp" />
 
@@ -242,7 +242,7 @@
                     android:letterSpacing="0.08"
                     android:paddingStart="13dp"
                     android:paddingEnd="13dp"
-                    android:text="→ GRAPH"
+                    android:text="@string/live_to_graph"
                     android:textColor="@color/neon_violet"
                     android:textSize="9.5sp" />
 
@@ -257,7 +257,7 @@
                     android:letterSpacing="0.08"
                     android:paddingStart="13dp"
                     android:paddingEnd="13dp"
-                    android:text="EXTRACT NOW"
+                    android:text="@string/live_extract_now"
                     android:textColor="@color/neon_mint"
                     android:textSize="9.5sp" />
 
@@ -272,7 +272,7 @@
                     android:letterSpacing="0.08"
                     android:paddingStart="13dp"
                     android:paddingEnd="13dp"
-                    android:text="PAGE INFO"
+                    android:text="@string/live_page_info"
                     android:textColor="@color/text_mid"
                     android:textSize="9.5sp" />
             </LinearLayout>

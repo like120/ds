@@ -21,7 +21,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
             android:letterSpacing="0.16"
-            android:text="SCRIPT LIBRARY"
+            android:text="@string/scripts_title"
             android:textColor="@color/text_hi"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -30,7 +30,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
-            android:text="pipeline json · import / export · node reference"
+            android:text="@string/scripts_sub"
             android:textColor="@color/text_dim"
             android:textSize="8.5sp" />
 
@@ -49,7 +49,7 @@
                 android:background="@drawable/bg_button_ghost"
                 android:fontFamily="monospace"
                 android:gravity="center"
-                android:text="EXPORT ALL"
+                android:text="@string/scripts_export_all"
                 android:textColor="@color/neon_cyan"
                 android:textSize="9.5sp" />
 
@@ -62,7 +62,7 @@
                 android:background="@drawable/bg_button_ghost"
                 android:fontFamily="monospace"
                 android:gravity="center"
-                android:text="IMPORT JSON"
+                android:text="@string/scripts_import"
                 android:textColor="@color/neon_mint"
                 android:textSize="9.5sp" />
 
@@ -75,7 +75,7 @@
                 android:background="@drawable/bg_button_primary"
                 android:fontFamily="monospace"
                 android:gravity="center"
-                android:text="+ SAMPLES"
+                android:text="@string/scripts_samples"
                 android:textColor="#FF04141A"
                 android:textSize="9.5sp"
                 android:textStyle="bold" />
@@ -87,7 +87,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:layout_marginBottom="7dp"
-            android:text="PIPELINE SOURCE"
+            android:text="@string/wall_source"
             style="@style/Text.App.PanelTitle" />
 
         <FrameLayout
@@ -105,7 +105,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:fontFamily="monospace"
-                    android:text="—"
+                    android:text="@string/ui_dash"
                     android:textColor="@color/text_mid"
                     android:textSize="8.5sp" />
             </ScrollView>
@@ -117,7 +117,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:layout_marginBottom="7dp"
-            android:text="NODE REFERENCE"
+            android:text="@string/scripts_node_ref"
             style="@style/Text.App.PanelTitle" />
 
         <LinearLayout
@@ -133,7 +133,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:layout_marginBottom="7dp"
-            android:text="TEMPLATE TOKENS"
+            android:text="@string/scripts_tokens"
             style="@style/Text.App.PanelTitle" />
 
         <FrameLayout
@@ -147,7 +147,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:text="—"
+                android:text="@string/ui_dash"
                 android:textColor="@color/text_mid"
                 android:textSize="8.5sp" />
         </FrameLayout>

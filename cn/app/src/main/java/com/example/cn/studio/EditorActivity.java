@@ -36,7 +36,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * GRAPH STUDIO — the visual pipeline editor.
+ * 流程编辑器 —— 拖步骤、改参数、运行的地方。
  *
  * <p>Palette chips append nodes, the canvas supports tap-to-select / long-press-to-drag /
  * pinch zoom, and the inspector builds typed fields from each node type's declared schema.
@@ -73,7 +73,7 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
         graph = id == null || store == null ? null : store.load(id);
         if (graph == null) {
             graph = com.example.cn.crawler.SampleLibrary.blank();
-            RunLog.warn("studio", "graph not found, starting from template");
+            RunLog.warn("studio", "没找到这个流程，先给一份空白的");
         }
         b.edCanvas.setListener(this);
         b.edCanvas.setGraph(graph);
@@ -84,12 +84,12 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
         if (focusLast && !graph.nodes.isEmpty()) {
             selectNode(graph.nodes.get(graph.nodes.size() - 1));
             b.edCanvas.focusSelected();
-            RunLog.info("studio", "focusing the node pushed from the live scope");
+            RunLog.info("studio", "已经定位到刚从网页上加进来的那一步");
         } else {
             selectNode(graph.nodes.isEmpty() ? null : graph.nodes.get(0));
         }
         refreshHeader();
-        RunLog.sys("studio", "editing \"" + graph.name + "\" · " + graph.nodes.size() + " nodes");
+        RunLog.sys("studio", "正在编辑「" + graph.name + "」 · " + graph.nodes.size() + " 步");
     }
 
     private void wireChrome() {
@@ -98,7 +98,7 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
         b.edRun.setOnClickListener(v -> execute());
         b.edFit.setOnClickListener(v -> {
             b.edCanvas.resetView();
-            RunLog.info("studio", "nodes re-flowed to grid");
+            RunLog.info("studio", "步骤已重新排好位置");
         });
         b.edZoom.setOnClickListener(v -> b.edCanvas.zoomBy(1.25f));
         b.edAdd.setOnClickListener(v -> addNodePicker());
@@ -122,14 +122,14 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
         b.edConsoleToggle.setOnClickListener(v -> {
             boolean hiding = b.edConsole.getVisibility() == View.VISIBLE;
             b.edConsole.setVisibility(hiding ? View.GONE : View.VISIBLE);
-            b.edConsoleToggle.setText(hiding ? "SHOW" : "HIDE");
+            b.edConsoleToggle.setText(hiding ? "展开" : "收起");
         });
         b.edTitle.setOnClickListener(v -> renameGraph());
     }
 
     private void refreshHeader() {
         b.edTitle.setText(graph.name);
-        b.edSub.setText(graph.nodes.size() + " nodes · " + (dirty ? "unsaved" : "saved")
+        b.edSub.setText(graph.nodes.size() + " 步 · " + (dirty ? "未保存" : "已保存")
                 + " · " + Fmt.clip(graph.startUrlResolved(), 34));
     }
 
@@ -154,7 +154,7 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
                 selectNode(n);
                 dirty = true;
                 refreshHeader();
-                RunLog.info("studio", "appended " + t.title + " · " + graph.nodes.size() + " nodes");
+                RunLog.info("studio", "加了一步「" + t.title + "」 · 现在共 " + graph.nodes.size() + " 步");
             });
             b.edPalette.addView(pb.getRoot());
         }
@@ -198,7 +198,7 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
             titles[i] = cat.get(i).title + "  ·  " + cat.get(i).blurb;
         }
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                .setTitle("APPEND NODE")
+                .setTitle("加一个步骤")
                 .setItems(titles, (d, which) -> {
                     GraphNode n = graph.add(cat.get(which).key);
                     b.edCanvas.setGraph(graph);
@@ -216,9 +216,9 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
         selected = n;
         b.edInspector.removeAllViews();
         if (n == null) {
-            b.edInspectTitle.setText("INSPECTOR");
+            b.edInspectTitle.setText("这一步的设置");
             b.edNodeType.setText("—");
-            addInfoRow("Select a node on the canvas to configure it.");
+            addInfoRow("先在左边的流程图上点一个步骤，这里就能改它。");
             return;
         }
         GraphNode.Type meta = GraphNode.meta(n.type);
@@ -226,35 +226,35 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
         b.edNodeType.setText(n.id);
         addInfoRow(meta.blurb);
 
-        addField("LABEL", n.label, value -> {
+        addField("这一步叫什么（可以自己起名）", n.label, value -> {
             n.label = value;
             touched();
         }, null);
 
         switch (n.type) {
             case GraphNode.T_NAVIGATE:
-                addField("START URL", n.url, value -> {
+                addField("要打开的网址", n.url, value -> {
                     n.url = value;
                     graph.startUrl = value;
                     touched();
                 }, null);
-                addField("WAIT (MS)", Integer.toString(n.waitMs), value -> {
+                addField("等多久（毫秒）", Integer.toString(n.waitMs), value -> {
                     n.waitMs = parseInt(value, n.waitMs);
                     touched();
                 }, null);
                 break;
             case GraphNode.T_WAIT:
-                addField("WAIT (MS)", Integer.toString(n.waitMs), value -> {
+                addField("等多久（毫秒）", Integer.toString(n.waitMs), value -> {
                     n.waitMs = parseInt(value, n.waitMs);
                     touched();
                 }, null);
-                addField("READY SELECTOR (optional)", n.get("ready", ""), value -> {
+                addField("等这个元素出现（可以空着）", n.get("ready", ""), value -> {
                     n.extra.put("ready", value);
                     touched();
                 }, null);
                 break;
             case GraphNode.T_SELECT:
-                addField("CSS SELECTOR", n.selector, value -> {
+                addField("选哪个元素（选择器）", n.selector, value -> {
                     n.selector = value;
                     touched();
                 }, null);
@@ -264,21 +264,21 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
                             touched();
                             rebuild();
                         });
-                addField("MAX ITEMS", Integer.toString(n.maxItems), value -> {
+                addField("最多几条", Integer.toString(n.maxItems), value -> {
                     n.maxItems = parseInt(value, n.maxItems);
                     touched();
                 }, null);
-                addField("STORE AS FIELD", n.get("field", "selection"), value -> {
+                addField("存成哪一列", n.get("field", "selection"), value -> {
                     n.extra.put("field", value);
                     touched();
                 }, null);
                 break;
             case GraphNode.T_EXTRACT:
-                addField("CSS SELECTOR", n.selector, value -> {
+                addField("选哪个元素（选择器）", n.selector, value -> {
                     n.selector = value;
                     touched();
                 }, null);
-                addField("TEMPLATE", n.template, value -> {
+                addField("抓什么（写法见“数据写法”）", n.template, value -> {
                     n.template = value;
                     touched();
                 }, null);
@@ -288,17 +288,17 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
                             touched();
                             rebuild();
                         });
-                addField("COLUMN NAME", n.get("field", "field"), value -> {
+                addField("存成哪一列", n.get("field", "field"), value -> {
                     n.extra.put("field", value);
                     touched();
                 }, null);
                 break;
             case GraphNode.T_ATTR:
-                addField("CSS SELECTOR", n.selector, value -> {
+                addField("选哪个元素（选择器）", n.selector, value -> {
                     n.selector = value;
                     touched();
                 }, null);
-                addField("ATTRIBUTE", n.get("attr", "href"), value -> {
+                addField("取哪个属性", n.get("attr", "href"), value -> {
                     n.extra.put("attr", value);
                     touched();
                 }, null);
@@ -308,13 +308,13 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
                             touched();
                             rebuild();
                         });
-                addField("COLUMN NAME", n.get("field", "link"), value -> {
+                addField("存成哪一列", n.get("field", "link"), value -> {
                     n.extra.put("field", value);
                     touched();
                 }, null);
                 break;
             case GraphNode.T_PAGINATE:
-                addField("NEXT SELECTOR", n.get("next", n.selector), value -> {
+                addField("“下一页”长什么样", n.get("next", n.selector), value -> {
                     n.extra.put("next", value);
                     n.selector = value;
                     touched();
@@ -326,36 +326,36 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
                             touched();
                             rebuild();
                         });
-                addField("MAX PAGES", n.get("maxPages", "3"), value -> {
+                addField("最多翻几页", n.get("maxPages", "3"), value -> {
                     n.extra.put("maxPages", value);
                     touched();
                 }, null);
                 break;
             case GraphNode.T_DETAIL:
-                addField("URL COLUMN", n.get("column", ""), value -> {
+                addField("用哪一列的链接进去", n.get("column", ""), value -> {
                     n.extra.put("column", value);
                     touched();
                 }, null);
-                addField("DETAIL SELECTOR", n.get("selector", ""), value -> {
+                addField("详情页里选哪个元素", n.get("selector", ""), value -> {
                     n.selector = value;
                     n.extra.put("selector", value);
                     touched();
                 }, null);
-                addField("DETAIL TEMPLATE", n.template, value -> {
+                addField("详情页里抓什么", n.template, value -> {
                     n.template = value;
                     touched();
                 }, null);
-                addField("OUTPUT COLUMN", n.get("field", "detail"), value -> {
+                addField("存成哪一列", n.get("field", "detail"), value -> {
                     n.extra.put("field", value);
                     touched();
                 }, null);
-                addField("MAX ROWS", Integer.toString(n.maxItems), value -> {
+                addField("最多进几行", Integer.toString(n.maxItems), value -> {
                     n.maxItems = parseInt(value, n.maxItems);
                     touched();
                 }, null);
                 break;
             case GraphNode.T_SCROLL:
-                addField("PASSES", n.get("passes", "2"), value -> {
+                addField("往下滑几次", n.get("passes", "2"), value -> {
                     n.extra.put("passes", value);
                     touched();
                 }, null);
@@ -365,31 +365,31 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
                 }, null);
                 break;
             case GraphNode.T_CLICK:
-                addField("CSS SELECTOR", n.selector, value -> {
+                addField("选哪个元素（选择器）", n.selector, value -> {
                     n.selector = value;
                     touched();
                 }, null);
-                addField("INDEX", n.get("index", "0"), value -> {
+                addField("点第几个（从 0 数）", n.get("index", "0"), value -> {
                     n.extra.put("index", value);
                     touched();
                 }, null);
                 break;
             case GraphNode.T_INPUT:
-                addField("CSS SELECTOR", n.selector, value -> {
+                addField("选哪个元素（选择器）", n.selector, value -> {
                     n.selector = value;
                     touched();
                 }, null);
-                addField("TEXT TO TYPE", n.get("text", ""), value -> {
+                addField("要输入的文字", n.get("text", ""), value -> {
                     n.extra.put("text", value);
                     touched();
                 }, null);
-                addToggle("SUBMIT FORM", n.flag("submit"), value -> {
+                addToggle("输完直接提交", n.flag("submit"), value -> {
                     n.extra.put("submit", value ? "1" : "0");
                     touched();
                 });
                 break;
             case GraphNode.T_SCRIPT:
-                addField("JAVASCRIPT (page scope)", n.get("script", ""), value -> {
+                addField("写一段 JavaScript（在网页里运行）", n.get("script", ""), value -> {
                     n.extra.put("script", value);
                     touched();
                 }, null);
@@ -399,13 +399,13 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
                             touched();
                             rebuild();
                         });
-                addField("OUTPUT COLUMN", n.get("field", "script"), value -> {
+                addField("存成哪一列", n.get("field", "script"), value -> {
                     n.extra.put("field", value);
                     touched();
                 }, null);
                 break;
             case GraphNode.T_COND:
-                addField("EXPRESSION", n.get("expr", "rows > 0"), value -> {
+                addField("条件是（例如 rows > 0）", n.get("expr", "rows > 0"), value -> {
                     n.extra.put("expr", value);
                     touched();
                 }, null);
@@ -415,7 +415,7 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
                             touched();
                             rebuild();
                         });
-                addToggle("STOP WHEN FALSE", "stop".equals(n.get("onFalse", "skip")), value -> {
+                addToggle("不满足就停下", "stop".equals(n.get("onFalse", "skip")), value -> {
                     n.extra.put("onFalse", value ? "stop" : "skip");
                     touched();
                 });
@@ -424,7 +424,7 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
                 break;
         }
 
-        addToggle("OPTIONAL (continue on failure)", n.optional, value -> {
+        addToggle("这步失败也接着往下跑", n.optional, value -> {
             n.optional = value;
             touched();
         });
@@ -436,7 +436,7 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
         lp.topMargin = dp(10);
         actions.setLayoutParams(lp);
 
-        TextView dup = pill("DUPLICATE", 0xFF22D3EE);
+        TextView dup = pill("复制", 0xFF22D3EE);
         dup.setOnClickListener(v -> {
             GraphNode copy = n.copy();
             copy.x += 30;
@@ -447,7 +447,7 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
             selectNode(copy);
             touched();
         });
-        TextView del = pill("DELETE", 0xFFFF4D6D);
+        TextView del = pill("删除", 0xFFFF4D6D);
         del.setOnClickListener(v -> deleteSelected());
         actions.addView(dup);
         actions.addView(del);
@@ -464,7 +464,7 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
         selectNode(graph.nodes.isEmpty() ? null : graph.nodes.get(0));
         dirty = true;
         refreshHeader();
-        RunLog.warn("studio", "node removed · " + graph.nodes.size() + " left");
+        RunLog.warn("studio", "删掉一步 · 还剩 " + graph.nodes.size() + " 步");
     }
 
     private void rebuild() {
@@ -621,13 +621,13 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
             return;
         }
         if (graph.nodes.isEmpty()) {
-            RunLog.warn("studio", "cannot save an empty pipeline");
+            RunLog.warn("studio", "流程里一步都没有，存不了");
             return;
         }
         store.save(graph);
         dirty = false;
         refreshHeader();
-        RunLog.ok("studio", "saved \"" + graph.name + "\" · " + graph.nodes.size() + " nodes");
+        RunLog.ok("studio", "已保存「" + graph.name + "」 · " + graph.nodes.size() + " 步");
     }
 
     private void renameGraph() {
@@ -640,9 +640,9 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
         wrap.setPadding(dp(18), dp(6), dp(18), 0);
         wrap.addView(et);
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                .setTitle("PIPELINE NAME")
+                .setTitle("给流程起个名字")
                 .setView(wrap)
-                .setPositiveButton("RENAME", (d, w) -> {
+                .setPositiveButton("改名", (d, w) -> {
                     graph.name = et.getText().toString().trim();
                     dirty = true;
                     refreshHeader();
@@ -652,22 +652,22 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
 
     private void execute() {
         if (RunService.get().isRunning()) {
-            RunLog.warn("studio", "a crawl is already in flight");
+            RunLog.warn("studio", "已经有一个抓取在跑了");
             return;
         }
         if (graph.nodes.isEmpty()) {
-            RunLog.warn("studio", "nothing to execute");
+            RunLog.warn("studio", "还没有步骤可以跑");
             return;
         }
         save();
         b.edCanvas.clearStatus();
         if (Backend.webview()) {
             com.example.cn.ui.web.BrowserActivity.runPipeline(this, graph);
-            RunLog.sys("studio", "handed off to rendered webview runner");
+            RunLog.sys("studio", "交给浏览器模式去跑");
         } else {
             RunService.get().start(graph.copy(), null, false);
         }
-        RunLog.ok("studio", "executing on " + Backend.mode().toUpperCase(Locale.US) + " backend");
+        RunLog.ok("studio", "用" + Backend.label() + "开始跑");
     }
 
     private final RunService.Observer observer = new RunService.Observer() {
@@ -694,7 +694,7 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
         public void onFinished(com.example.cn.data.RunRecord record) {
             b.edCanvas.setRunning(null);
             b.edCanvas.clearStatus();
-            RunLog.sys("studio", "run " + record.id + " " + record.status + " in "
+            RunLog.sys("studio", "这次运行 " + record.id + " " + record.status + " · 用时 "
                     + Fmt.ms(record.durationMs()));
         }
     };
@@ -704,7 +704,7 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
         RunService.get().unobserve(observer);
         if (dirty && store != null && !graph.nodes.isEmpty()) {
             store.save(graph);
-            RunLog.debug("studio", "auto-saved on exit");
+            RunLog.debug("studio", "退出时已自动保存");
         }
         super.onDestroy();
     }
@@ -715,14 +715,14 @@ public class EditorActivity extends AppCompatActivity implements NodeGraphView.L
     public void onSelect(GraphNode node) {
         selectNode(node);
         if (node != null) {
-            RunLog.debug("studio", "selected " + node.type + " (" + node.id + ")");
+            RunLog.debug("studio", "选中了「" + GraphNode.meta(node.type).title + "」这一步");
         }
     }
 
     @Override
     public void onMoved(GraphNode node) {
         dirty = true;
-        RunLog.debug("studio", "moved " + node.id
+        RunLog.debug("studio", "移动了这一步 " + node.id
                 + String.format(Locale.US, " → (%.0f, %.0f)", node.x, node.y));
     }
 

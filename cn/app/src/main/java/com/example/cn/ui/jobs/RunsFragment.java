@@ -75,14 +75,14 @@ public class RunsFragment extends Fragment {
         }
         int n = store.runs().size();
         if (n == 0) {
-            RunLog.info("runs", "archive already empty");
+            RunLog.info("runs", "运行记录本来就是空的");
             return;
         }
         new androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                .setTitle("Clear run archive?")
-                .setMessage(n + " run record(s) will be deleted. Pipelines and exports are kept.")
-                .setNegativeButton("cancel", null)
-                .setPositiveButton("clear", (d, w) -> {
+                .setTitle("清空运行记录？")
+                .setMessage("会删掉 " + n + " 条运行记录。流程和导出文件都保留。")
+                .setNegativeButton("取消", null)
+                .setPositiveButton("清空", (d, w) -> {
                     store.clearRuns();
                     reload();
                     if (getActivity() instanceof MainActivity) {
@@ -105,7 +105,7 @@ public class RunsFragment extends Fragment {
         sub.setText(runs.size() + " runs · " + Fmt.num(rows) + " rows");
         empty.setVisibility(runs.isEmpty() ? View.VISIBLE : View.GONE);
         rv.setVisibility(runs.isEmpty() ? View.GONE : View.VISIBLE);
-        RunLog.debug("runs", "archive refreshed · " + runs.size());
+        RunLog.debug("runs", "运行记录已刷新 · 共 " + runs.size() + " 条");
     }
 
     @Override

@@ -29,7 +29,7 @@ import org.json.JSONObject;
 import java.util.Locale;
 
 /**
- * LIVE SCOPE — the real browser with the visual sampler.
+ * 取点浏览器 —— 真浏览器 + 可视化取点。
  *
  * <p>Flow: type a url → the instrumented webview renders it → tap PICK → tap any element →
  * the page agent derives a stable CSS selector, counts sibling matches and shows the
@@ -70,14 +70,14 @@ public class LiveScopeFragment extends Fragment implements CrawlWebView.PickerHo
             public void onLoaded(String url, String title) {
                 b.etUrl.setText(url);
                 b.progressPage.setVisibility(View.INVISIBLE);
-                b.tvMatches.setText("page ready");
+                b.tvMatches.setText("网页已就绪");
                 main.post(LiveScopeFragment.this::measurePage);
             }
 
             @Override
             public void onFailed(String url, String reason) {
                 b.progressPage.setVisibility(View.INVISIBLE);
-                setBanner("load failed · " + reason, 0xFFFF4D6D);
+                setBanner("网页打不开 · " + reason, 0xFFFF4D6D);
             }
         });
 
@@ -116,7 +116,7 @@ public class LiveScopeFragment extends Fragment implements CrawlWebView.PickerHo
         b.bannerCancel.setOnClickListener(v -> {
             b.web.stopPick();
             banner(false);
-            RunLog.warn("picker", "sampling cancelled");
+            RunLog.warn("picker", "已取消点选");
         });
         b.btnPreview.setOnClickListener(v -> previewSelector());
         b.btnExtract.setOnClickListener(v -> extractNow());
@@ -135,7 +135,7 @@ public class LiveScopeFragment extends Fragment implements CrawlWebView.PickerHo
         com.example.cn.core.Settings.put(com.example.cn.core.Settings.K_LAST_SCOPE_URL, url);
         b.etUrl.setText(url);
         b.web.load(url);
-        RunLog.net("scope", "navigate " + Fmt.clip(url, 100));
+        RunLog.net("scope", "打开 " + Fmt.clip(url, 100));
     }
 
     private void measurePage() {
@@ -152,10 +152,10 @@ public class LiveScopeFragment extends Fragment implements CrawlWebView.PickerHo
                         }
                         JSONObject o = new JSONObject(json == null ? "{}" : json);
                         pixelWidth = o.optInt("w", 0);
-                        b.tvMatches.setText(String.format(Locale.US, "%d links · %d img",
+                        b.tvMatches.setText(String.format(Locale.US, "链接 %d 个 · 图片 %d 张",
                                 o.optInt("l"), o.optInt("i")));
-                        b.tvSample.setText("title: " + Fmt.clip(o.optString("t"), 50)
-                                + " · doc " + pixelWidth + "px");
+                        b.tvSample.setText("标题：" + Fmt.clip(o.optString("t"), 50)
+                                + " · 页面宽 " + pixelWidth + "px");
                     } catch (Exception ignored) {
                     }
                 });
@@ -166,7 +166,7 @@ public class LiveScopeFragment extends Fragment implements CrawlWebView.PickerHo
     private void startPick() {
         b.web.startPick();
         banner(true);
-        RunLog.pick("picker", "tap any element on the page");
+        RunLog.pick("picker", "在网页上点一下要抓的地方");
     }
 
     private void banner(boolean visible) {
@@ -192,16 +192,16 @@ public class LiveScopeFragment extends Fragment implements CrawlWebView.PickerHo
             int siblings = info.optInt("siblings", 1);
             b.tvSelector.setText(pendingSelector);
             b.tvSample.setText(fmtSample(info));
-            b.tvMatches.setText(String.format(Locale.US, "%d matches", Math.max(1, siblings)));
+            b.tvMatches.setText(String.format(Locale.US, "命中 %d 个", Math.max(1, siblings)));
             b.tvMatches.setTextColor(siblings > 1 ? 0xFF2EE6A8 : 0xFFFFB020);
             banner(false);
-            RunLog.pick("picker", "captured " + pendingSelector + " · "
+            RunLog.pick("picker", "已选中 " + pendingSelector + " · "
                     + Math.max(1, siblings) + " matches");
             main.postDelayed(this::previewSelector, 180);
         } else if ("pick-start".equals(type)) {
             banner(true);
         } else if ("agent-ready".equals(type)) {
-            RunLog.ok("scope", "page agent attached");
+            RunLog.ok("scope", "网页助手已就位");
         }
     }
 
@@ -225,7 +225,7 @@ public class LiveScopeFragment extends Fragment implements CrawlWebView.PickerHo
 
     private void previewSelector() {
         if (pendingSelector.isEmpty()) {
-            toastLog("nothing sampled yet");
+            toastLog("还没有点选任何东西");
             return;
         }
         String js = "(function(){try{var els=document.querySelectorAll("
@@ -239,7 +239,7 @@ public class LiveScopeFragment extends Fragment implements CrawlWebView.PickerHo
             b.overlay.setMatches(json, 1f);
             int n = countEntries(json);
             b.tvMatches.setText(n + " matches");
-            RunLog.data("overlay", n + " bounding boxes drawn for " + pendingSelector);
+            RunLog.data("overlay", "在页面上框出了 " + n + " 个匹配：" + pendingSelector);
         });
     }
 
@@ -267,7 +267,7 @@ public class LiveScopeFragment extends Fragment implements CrawlWebView.PickerHo
 
     private void extractNow() {
         if (pendingSelector.isEmpty()) {
-            toastLog("sample an element first");
+            toastLog("先在网页上点一个元素");
             return;
         }
         String js = "(function(){try{var s=window.__sdeck;"
@@ -277,7 +277,7 @@ public class LiveScopeFragment extends Fragment implements CrawlWebView.PickerHo
             String json = unwrap(value);
             try {
                 org.json.JSONArray arr = new org.json.JSONArray(json);
-                RunLog.data("extract", pendingSelector + " → " + arr.length() + " values");
+                RunLog.data("extract", pendingSelector + " → " + arr.length() + " 个值");
                 StringBuilder sb = new StringBuilder();
                 for (int i = 0; i < Math.min(arr.length(), 8); i++) {
                     sb.append(i + 1).append(". ").append(Fmt.clip(arr.optString(i), 70)).append('\n');
@@ -286,14 +286,14 @@ public class LiveScopeFragment extends Fragment implements CrawlWebView.PickerHo
                 b.tvMatches.setText(arr.length() + " values");
                 b.tvMatches.setTextColor(0xFF2EE6A8);
             } catch (Exception e) {
-                toastLog("extract failed: " + e.getMessage());
+                toastLog("抓取失败：" + e.getMessage());
             }
         });
     }
 
     private void pushToGraph() {
         if (pendingSelector.isEmpty()) {
-            toastLog("sample an element first");
+            toastLog("先在网页上点一个元素");
             return;
         }
         GraphStore store = App.store();
@@ -310,7 +310,7 @@ public class LiveScopeFragment extends Fragment implements CrawlWebView.PickerHo
             GraphNode nav = g.add(GraphNode.T_NAVIGATE);
             nav.selector = "";
             nav.extra.put("url", url);
-            nav.label = "sampled entry";
+            nav.label = "取了这一条";
         }
         GraphNode node = g.add(GraphNode.T_EXTRACT);
         node.selector = pendingSelector;
@@ -323,8 +323,8 @@ public class LiveScopeFragment extends Fragment implements CrawlWebView.PickerHo
         node.y = 26 + (g.nodes.size() / 2) * 96;
         g.relink();
         store.save(g);
-        toastLog("node appended to \"" + g.name + "\" · open STUDIO");
-        RunLog.ok("studio", "picked selector pushed into graph " + g.id);
+        toastLog("已经加进「" + g.name + "」· 去编辑器里看看");
+        RunLog.ok("studio", "已把选中的选择器加进流程 " + g.id);
         android.content.Intent i = new android.content.Intent(requireContext(),
                 com.example.cn.studio.EditorActivity.class);
         i.putExtra(com.example.cn.studio.EditorActivity.EXTRA_GRAPH_ID, g.id);
@@ -339,7 +339,7 @@ public class LiveScopeFragment extends Fragment implements CrawlWebView.PickerHo
                         + "return JSON.stringify(m);}catch(e){return '{}';}})()",
                 value -> {
                     String json = unwrap(value);
-                    RunLog.info("scope", "page info " + Fmt.clip(json, 220));
+                    RunLog.info("scope", "网页信息 " + Fmt.clip(json, 220));
                     b.tvSample.setText(Fmt.clip(json, 160));
                 });
     }

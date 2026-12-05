@@ -21,7 +21,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
             android:letterSpacing="0.16"
-            android:text="SETTINGS"
+            android:text="@string/settings_title"
             android:textColor="@color/text_hi"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -30,7 +30,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
-            android:text="backend · limits · instrumentation"
+            android:text="@string/settings_sub"
             android:textColor="@color/text_dim"
             android:textSize="8.5sp" />
 
@@ -40,7 +40,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:layout_marginBottom="6dp"
-            android:text="CRAWL BACKEND"
+            android:text="@string/settings_backend"
             style="@style/Text.App.PanelTitle" />
 
         <LinearLayout
@@ -61,7 +61,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="monospace"
-                    android:text="HEADLESS"
+                    android:text="@string/settings_backend_headless"
                     android:textColor="@color/neon_mint"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -72,7 +72,7 @@
                     android:layout_marginTop="4dp"
                     android:fontFamily="monospace"
                     android:lineSpacingExtra="2dp"
-                    android:text="local http + css engine\nfast, offline friendly\nno javascript"
+                    android:text="@string/settings_backend_headless_desc"
                     android:textColor="@color/text_dim"
                     android:textSize="8.5sp" />
 
@@ -98,7 +98,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="monospace"
-                    android:text="WEBVIEW"
+                    android:text="@string/settings_backend_webview"
                     android:textColor="@color/neon_rose"
                     android:textSize="11sp"
                     android:textStyle="bold" />
@@ -109,7 +109,7 @@
                     android:layout_marginTop="4dp"
                     android:fontFamily="monospace"
                     android:lineSpacingExtra="2dp"
-                    android:text="rendered chromium scope\nruns page javascript\nspa / ajax capable"
+                    android:text="@string/settings_backend_webview_desc"
                     android:textColor="@color/text_dim"
                     android:textSize="8.5sp" />
 
@@ -128,7 +128,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:layout_marginBottom="6dp"
-            android:text="EXECUTION LIMITS"
+            android:text="@string/settings_limits"
             style="@style/Text.App.PanelTitle" />
 
         <LinearLayout
@@ -149,7 +149,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:fontFamily="monospace"
-                    android:text="max pages / run"
+                    android:text="@string/settings_max_pages"
                     android:textColor="@color/text_mid"
                     android:textSize="10sp" />
 
@@ -163,7 +163,7 @@
                     android:paddingTop="3dp"
                     android:paddingEnd="9dp"
                     android:paddingBottom="3dp"
-                    android:text="60"
+                    android:text="@string/limit_max_pages_default"
                     android:textColor="@color/neon_cyan"
                     android:textSize="9sp" />
             </LinearLayout>
@@ -179,7 +179,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:fontFamily="monospace"
-                    android:text="max rows / field"
+                    android:text="@string/settings_max_rows"
                     android:textColor="@color/text_mid"
                     android:textSize="10sp" />
 
@@ -193,7 +193,7 @@
                     android:paddingTop="3dp"
                     android:paddingEnd="9dp"
                     android:paddingBottom="3dp"
-                    android:text="400"
+                    android:text="@string/limit_max_rows_default"
                     android:textColor="@color/neon_cyan"
                     android:textSize="9sp" />
             </LinearLayout>
@@ -209,7 +209,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:fontFamily="monospace"
-                    android:text="polite delay (ms)"
+                    android:text="@string/settings_delay"
                     android:textColor="@color/text_mid"
                     android:textSize="10sp" />
 
@@ -223,7 +223,7 @@
                     android:paddingTop="3dp"
                     android:paddingEnd="9dp"
                     android:paddingBottom="3dp"
-                    android:text="250"
+                    android:text="@string/limit_delay_default"
                     android:textColor="@color/neon_cyan"
                     android:textSize="9sp" />
             </LinearLayout>
@@ -239,7 +239,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:fontFamily="monospace"
-                    android:text="keep screen awake"
+                    android:text="@string/settings_keep_awake"
                     android:textColor="@color/text_mid"
                     android:textSize="10sp" />
 
@@ -256,7 +256,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:layout_marginBottom="6dp"
-            android:text="INSTRUMENTATION"
+            android:text="@string/settings_debug"
             style="@style/Text.App.PanelTitle" />
 
         <LinearLayout
@@ -277,7 +277,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:fontFamily="monospace"
-                    android:text="mirror page console"
+                    android:text="@string/settings_mirror_console"
                     android:textColor="@color/text_mid"
                     android:textSize="10sp" />
 
@@ -298,7 +298,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:fontFamily="monospace"
-                    android:text="draw selector overlays"
+                    android:text="@string/settings_overlays"
                     android:textColor="@color/text_mid"
                     android:textSize="10sp" />
 
@@ -315,7 +315,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:layout_marginBottom="6dp"
-            android:text="STORAGE"
+            android:text="@string/settings_storage"
             style="@style/Text.App.PanelTitle" />
 
         <LinearLayout
@@ -331,7 +331,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
                 android:lineSpacingExtra="3dp"
-                android:text="—"
+                android:text="@string/ui_dash"
                 android:textColor="@color/text_mid"
                 android:textSize="8.5sp" />
         </LinearLayout>
@@ -350,7 +350,7 @@
                 android:background="@drawable/bg_button_ghost"
                 android:fontFamily="monospace"
                 android:gravity="center"
-                android:text="WIPE RUNS"
+                android:text="@string/settings_wipe"
                 android:textColor="@color/neon_red"
                 android:textSize="9.5sp" />
 
@@ -363,7 +363,7 @@
                 android:background="@drawable/bg_button_ghost"
                 android:fontFamily="monospace"
                 android:gravity="center"
-                android:text="CLEAR COOKIES"
+                android:text="@string/settings_clear_cookies"
                 android:textColor="@color/neon_amber"
                 android:textSize="9.5sp" />
 
@@ -376,7 +376,7 @@
                 android:background="@drawable/bg_tag_red"
                 android:fontFamily="monospace"
                 android:gravity="center"
-                android:text="RESET ALL"
+                android:text="@string/settings_reset"
                 android:textColor="@color/neon_red"
                 android:textSize="9.5sp" />
         </LinearLayout>

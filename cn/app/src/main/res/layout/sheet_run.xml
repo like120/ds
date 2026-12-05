@@ -15,7 +15,7 @@
         android:layout_height="wrap_content"
         android:fontFamily="monospace"
         android:letterSpacing="0.18"
-        android:text="LAUNCH SEQUENCE"
+        android:text="@string/launch_title"
         android:textColor="@color/text_hi"
         android:textSize="12sp"
         android:textStyle="bold" />
@@ -26,7 +26,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="14dp"
         android:fontFamily="monospace"
-        android:text="pipeline"
+        android:text="@string/ui_pipeline"
         android:textColor="@color/neon_cyan"
         android:textSize="15sp"
         android:textStyle="bold" />
@@ -37,7 +37,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="3dp"
         android:fontFamily="monospace"
-        android:text="https://"
+        android:text="@string/ui_https"
         android:textColor="@color/text_low"
         android:textSize="9sp" />
 
@@ -49,7 +49,7 @@
         android:background="@drawable/bg_inset"
         android:fontFamily="monospace"
         android:padding="9dp"
-        android:text="0 nodes"
+        android:text="@string/launch_nodes"
         android:textColor="@color/text_mid"
         android:textSize="9sp" />
 
@@ -76,7 +76,7 @@
             android:layout_marginStart="10dp"
             android:layout_weight="1"
             android:fontFamily="monospace"
-            android:text="render backend"
+            android:text="@string/launch_render"
             android:textColor="@color/text_mid"
             android:textSize="10sp" />
 
@@ -85,7 +85,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
-            android:text="HEADLESS"
+            android:text="@string/settings_backend_headless"
             android:textColor="@color/neon_cyan"
             android:textSize="10sp"
             android:textStyle="bold" />
@@ -106,7 +106,7 @@
             android:fontFamily="monospace"
             android:gravity="center"
             android:letterSpacing="0.12"
-            android:text="CHOOSE GRAPH"
+            android:text="@string/launch_choose"
             android:textColor="@color/text_hi"
             android:textSize="10.5sp" />
 
@@ -120,7 +120,7 @@
             android:fontFamily="monospace"
             android:gravity="center"
             android:letterSpacing="0.12"
-            android:text="EXECUTE"
+            android:text="@string/launch_execute"
             android:textColor="#FF04141A"
             android:textSize="10.5sp"
             android:textStyle="bold" />

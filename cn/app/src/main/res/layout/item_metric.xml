@@ -23,7 +23,7 @@
         android:layout_marginTop="6dp"
         android:fontFamily="monospace"
         android:letterSpacing="0.1"
-        android:text="PAGES"
+        android:text="@string/metric_pages"
         android:textColor="@color/text_low"
         android:textSize="8sp" />
 
@@ -33,7 +33,7 @@
         android:layout_height="wrap_content"
         android:fontFamily="monospace"
         android:includeFontPadding="false"
-        android:text="0"
+        android:text="@string/ui_zero"
         android:textColor="@color/text_hi"
         android:textSize="21sp"
         android:textStyle="bold" />

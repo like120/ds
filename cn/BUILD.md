@@ -1,202 +1,165 @@
-# Building SIGNAL/DECK
+# 编译与打包
 
-The project is the **original `cn` Android project**, kept bit-for-bit compatible with its
-build setup. Everything added by this work is plain Java + resources + one JavaScript asset;
-there are no new Gradle plugins and no new third-party dependencies.
+这个 `cn/` 就是**原来那份 `cn.7z` 里的 Android 工程**，构建配置保持原样，一个都没动。
+这次加的东西全是普通 Java 代码 + 资源文件 + 一个 JavaScript 文件，没有引入任何新的
+Gradle 插件或第三方库（只多加了一个测试用的 junit）。
 
 ---
 
-## 1. Requirements
+## 1. 需要装什么
 
-| tool | version |
+| 工具 | 版本 |
 |---|---|
-| JDK | 17 (Gradle toolchain) |
-| Gradle | 8.7+ (or the bundled wrapper) |
-| Android SDK platform | 36 (`compileSdk = 36`) |
-| Build tools | 36.x |
-| minSdk / targetSdk | 26 / 36 |
-| device | Android 8.0+ with a WebView/Chromium ≥ 100 (anything current) |
+| JDK | 17（Gradle 用的就是 17） |
+| Gradle | 8.7 以上，或者直接用工程里带的 wrapper |
+| Android SDK 平台 | 36（`compileSdk = 36`） |
+| 构建工具 | 36.x |
+| 最低/目标系统 | Android 8.0 到 16（minSdk 26 / targetSdk 36） |
+| 手机 | Android 8.0 以上，系统 WebView 是新的（Chromium 100 以上，近几年的手机都满足） |
 
-`androidx.webkit` is already a dependency, so a modern system WebView is a hard requirement:
-the live scope injects `assets/web/agent.js` and talks to it through
-`WebViewCompat`/`evaluateJavascript`.
+为什么要求新 WebView：取点浏览器要把 `assets/web/agent.js` 塞进网页里，
+再通过 `WebViewCompat` 和它对话，太老的 WebView 做不到。
 
 ---
 
-## 2. Assemble
+## 2. 打包
 
 ```bash
 cd cn
 
-# debug apk
+# 调试包
 ./gradlew :app:assembleDebug
 
-# release apk (signed with the bundled release.keystore via release.properties)
+# 正式包（用工程自带的 release.keystore 签名，配置在 release.properties）
 ./gradlew :app:assembleRelease
 
-# install on a connected device
+# 直接装到连着的手机上
 ./gradlew :app:installDebug
 adb shell am start -n com.example.cn/.MainActivity
 ```
 
-Artifacts land in `cn/app/build/outputs/apk/{debug,release}/`.
+产物在 `cn/app/build/outputs/apk/debug/` 和 `release/`。
 
-If the Gradle wrapper cannot reach the network on the build host, open the `cn` folder in
-AndroidIDE (or any IDE with a local Gradle distribution and a pre-populated Maven cache) and
-use its build action — the module layout, `settings.gradle.kts` and dependency list are
-unchanged from the starter project.
+在手机上用 **Code On the Go** 或 AndroidIDE：直接把 `cn` 这个文件夹打开，
+点构建就行，模块结构、依赖列表跟原工程完全一样。
 
-### Release signing
+### 正式签名
 
-`app/build.gradle.kts` already reads `release.properties` (`storeFile`, `storePassword`,
-`keyAlias`, `keyPassword`) and creates the `release` signing config only when all four keys
-are present. `cn/release.keystore` ships with the project. To use your own key:
+`app/build.gradle.kts` 会读 `release.properties` 里的四个值（`storeFile`、`storePassword`、
+`keyAlias`、`keyPassword`），四个都在才会启用正式签名。`cn/release.keystore` 是工程自带的。
+想换自己的证书：
 
 ```bash
 keytool -genkeypair -v -keystore release.keystore -alias signal \
         -keyalg RSA -keysize 2048 -validity 10000
-# then edit release.properties accordingly
+# 然后照着改 release.properties
 ```
 
-> Treat `release.keystore` / `release.properties` as development credentials. Replace them
-> before publishing anywhere.
+> `release.keystore` 和 `release.properties` 只当开发测试用，真要发布到应用商店请换掉。
 
 ---
 
-## 3. What changed vs. the starter project
+## 3. 相比原始工程改了什么
 
-* `app/src/main/java/com/example/cn/**` — the whole feature set (crawler engine, webview
-  instrumentation, UI).
-* `app/src/main/res/**` — the dark "command deck" design system, 20 layouts, palette,
-  drawables, styles, navigation graph.
-* `app/src/main/assets/web/agent.js` — the injected page agent (picker + extraction mirror).
-* `AndroidManifest.xml` — `android:name=".core.App"`, four activities, `usesCleartextTraffic`
-  for http targets, INTERNET/ACCESS_NETWORK_STATE/VIBRATE/POST_NOTIFICATIONS.
-* `res/xml/file_paths.xml` — `FileProvider` paths for CSV/JSON share.
+* `app/src/main/java/com/example/cn/**` —— 全部功能：爬虫引擎、网页取点、界面。
+* `app/src/main/res/**` —— 深色“操作台”风格的界面：24 个布局、配色、图标、样式、导航。
+  界面文字全部改成中文，集中放在 `res/values/strings.xml`（216 条），方便以后统一改。
+* `app/src/main/assets/web/agent.js` —— 注入到网页里的“网页助手”：负责点选和读取页面。
+* `AndroidManifest.xml` —— 四个 Activity，允许 http 明文访问（为了方便抓 http 站点），
+  申请了网络、网络状态、震动、通知权限。
+* `res/xml/file_paths.xml` —— 导出 CSV/JSON 后分享用的 `FileProvider` 路径。
 
-Nothing was removed from the Gradle setup, so the starter project's release pipeline still
-works.
+原来的 Gradle 配置一点没删，原来的发布流程照样能用。
 
 ---
 
-## 4. Runtime notes
+## 4. 运行时的几件事
 
 ### WebView
 
-* JavaScript, DOM storage and mixed content are enabled because crawling arbitrary public
-  sites requires it; file/content access, geolocation and form saving are disabled.
-* `addJavascriptInterface` exposes exactly **one** class (`PageBridge`) with **one** method
-  (`post(String json)`). It parses JSON and never executes page-supplied code on the Java
-  side. The bridge is only registered on `CrawlWebView`, which is used for crawling and for
-  the picker.
-* The agent is re-injected after every navigation and re-announces itself
-  (`agent-ready`), so single-page apps that replace the DOM keep working.
-* On API < 26 WebView is not supported by `minSdk = 26`; no legacy fallback is shipped.
+* 打开了 JavaScript、DOM 存储、混合内容 —— 因为要抓的网页什么样都有，不打开就抓不全。
+  文件访问、定位、自动填充表单是关掉的。
+* 网页和 App 之间只开了一个口子：一个类（`PageBridge`）、一个方法（`post(String json)`），
+  只解析 JSON，**绝不会执行网页传来的代码**。这个口子只在抓取用的 `CrawlWebView` 上注册。
+* 每次跳页面都会重新注入一次网页助手，并主动上报“我好了”（`agent-ready`），
+  所以那种“整页重画”的单页应用也不会失灵。
+* 没有为 Android 8.0 以下做兼容 —— 最低就是 8.0。
 
-### Cleartext
+### http 明文
 
-`android:usesCleartextTraffic="true"` is set so http targets and local dev servers can be
-crawled. Browsers/WebView still refuse some mixed-content frames; use https targets when
-possible.
+`android:usesCleartextTraffic="true"`，是为了能抓 http 的站点和本地开发服务器。
+浏览器本身还是会拦一部分混合内容，能选 https 就选 https。
 
-### Storage
+### 数据存哪
 
-All data lives in the app's private files dir:
+全部在 App 自己的私有目录里：
 
 ```
-files/graphs/*.json     pipeline definitions
-files/runs/*.json       run reports
-files/exports/*.csv|json
+files/graphs/*.json     流程定义
+files/runs/*.json       运行记录
+files/exports/*.csv|json  导出的文件
 ```
 
-`SETTINGS → WIPE RUN ARCHIVE` clears runs **and** export artifacts; `RESET EVERYTHING`
-restores preference defaults only.
+**设置 → 清空运行记录** 会把运行记录和导出文件一起清掉；
+**恢复默认设置** 只把开关和上限恢复默认，流程和数据都不动。
 
 ---
 
-## 5. Verifying a change without an Android device
+## 5. 没有 Android 设备时，怎么确认没改坏
 
-The repository ships three checkers; all of them run on a plain Python 3 install (javalang is
-the only extra dependency, and it is optional for `verify.py`).
+工程里带了几套检查脚本，只需要 Python 3（`verify.py` 不装 javalang 也能跑，
+`semcheck.py` / `typecheck.py` 需要 `pip install javalang`）。
 
 ```bash
-python3 tools/verify.py      # java parse, imports, unused imports, manifest classes,
-                             # databinding ids, R.* / @resource references, agent.js syntax
-python3 tools/typecheck.py   # project-wide symbol table: unknown types, unknown methods,
-                             # arity mismatches (works on plain .java sources)
+python3 tools/verify.py      # Java 语法、导入、清单里的类、布局 id、R.* / @string 引用、
+                             # agent.js 语法
+python3 tools/typecheck.py   # 全项目符号表：类型在不在、方法在不在、参数个数对不对
+python3 tools/semcheck.py    # 变量有没有声明、方法有没有重复定义、lambda 参数个数对不对、
+                             # Framework 里根本没有的成员（比如 View.getLooper()）
 python3 tools/template_check.py --selftest
-                             # java vs page-agent extractor parity (+ mutation selftest)
+                             # Java 与网页助手的抽取写法是否一致（会故意改坏来自证）
 python3 tools/node_spec_check.py
-                             # palette/inspector fields vs the keys the runner reads
+                             # 步骤面板上的字段 ↔ 引擎真正去读的那些键
 python3 tools/simulate.py --selftest
-                             # replays navigate → select → extract → paginate against a
-                             # local fake site, including an infinite-pagination trap
+                             # 用假站点把“打开→选列表→抓→翻页”跑一遍，
+                             # 连翻页死循环这种坑都覆盖
 node --check cn/app/src/main/assets/web/agent.js
 ```
 
-Or run everything at once:
+一次全跑：
 
 ```bash
-bash tools/check_all.sh      # verify + typecheck + template parity + engine self-test + js
+bash tools/check_all.sh      # 上面这些的合集 + agent.js 语法
 ```
 
-`typecheck.py` is deliberately stricter than a normal build: it resolves receivers by local
-declaration, class field, then package scope, and reports calls to methods that do not exist
-on the resolved type. It is the safety net for edits made without a compiler.
+`typecheck.py` 比正常编译还严格一点：它按“局部变量 → 类字段 → 包内”的顺序推断接收者类型，
+再检查调用的方法在不在。这是没有编译器时唯一的安全网。
+
+> **重要**：这些检查全绿 **不代表一定能编译**。之前就有过 20 个编译错误全部漏检的情况
+> （重复定义的方法、没声明的变量、lambda 参数个数不对、少 import）。
+> 所以现在加了 `semcheck.py` 专门补这几类；但最后仍然以真机 `assembleDebug` 的结果为准。
 
 ---
 
-## 6. Static checks (no SDK required)
+## 6. 不改代码也能确认它在干活：跑一遍
 
-```bash
-./tools/check_all.sh          # verify + typecheck + semcheck + template + node spec + simulator
-```
-
-`semcheck.py` resolves names and lambda arities with javalang. It catches the error shapes that
-javac reports but a regex cannot: duplicate methods, undeclared variables, lambda/interface
-arity mismatches and members that only exist on Activity/Service.
-
-## 7. JVM contract tests
-
-`cn/app/src/test/java/com/example/cn/crawler/EngineContractTest.java` covers the parts of the
-engine that have no Android dependency: html parsing (entities, unclosed tags, implicit
-`tbody`), selector semantics, every documented template token, row projection, condition
-grammar and graph JSON round-tripping.
-
-```bash
-./gradlew :app:testDebugUnitTest          # with a normal SDK/JDK setup
-```
-
-Only `junit:junit:4.13.2` was added (`testImplementation`), so the production APK is unchanged.
+1. 打开 App → 操作台能看到 4 个现成流程。
+2. 点 **取点浏览器** → `https://quotes.toscrape.com/` 能打开；地址栏下面的小字会显示
+   网页标题，请求数、资源数会往上走。
+3. 点 **点选** → 在网页上点一条名言 → 下面出现选择器、命中数、属性；页面上所有命中的地方被框出来。
+4. 点 **立刻抓一次** → 抓到的内容出现在下面的列表和日志里。
+5. 点 **加进流程** → 跳到编辑器，流程尾部多了一个“抓数据”步骤。
+6. 点 **开始运行**（极速模式）→ 步骤一个个变绿或变红，日志在滚，跑完自动打开报告。
+7. 点 **导出 CSV** → 弹出分享，文件是真的（用引号包好的格子）。
+8. 顶部 **大屏** → 横屏四格；点 **运行** 能在那里重跑一遍。
+9. **设置** → 抓取方式切成浏览器模式 → 再点开始，会打开一个真浏览器把同样的活干一遍。
+10. 跑到一半把 App 切后台或转屏 → 任务不会死（它由一个前台服务接管），回来后数据还在。
 
 ---
 
-## 8. Manual smoke test (device)
+## 7. 已知的边界（不是 bug，是有意为之）
 
-1. Launch → the deck shows the four seeded pipelines.
-2. `LIVE SCOPE` → `https://quotes.toscrape.com/` loads; the ticket under the address bar
-   reports the page title and the request/resource counters increment.
-3. `PICK ON PAGE` → tap a quote → selector, match count and attributes appear; the page
-   highlights **every** match.
-4. `EXTRACT NOW` → values stream into the inspector and the event console.
-5. `→ GRAPH` → jump to the studio with an `extract` node appended.
-6. `EXECUTE` (headless) → nodes turn green/red as they run; the wall/console stream, then the
-   run report opens with a data table.
-7. `CSV` → share sheet shows a real file with quoted cells.
-8. Top bar `WALL` → landscape four-panel operations wall; `RUN` replays the pipeline there.
-9. `SETTINGS` → backend flips to `WEBVIEW`; `EXECUTE` now opens a visible browser that
-   performs the same crawl on the rendered DOM.
-10. Rotate / background the app mid-run → the run survives (it is owned by `RunService`, not
-    by an activity) and the deck ticker keeps reporting.
-
----
-
-## 9. Known limits
-
-* The headless backend has no JavaScript engine: SPA targets must use the `WEBVIEW` backend
-  (or a `WAIT` + API `navigate`).
-* `{{script}}` probes that need `fetch`/timers only work on the rendered backend.
-* No proxy/anti-bot handling, no distributed queue, no scheduler — this is a single-device
-  studio, by design.
-* Reports show 12 sample rows per column; exports contain the full dataset up to 120k cells
-  (above that budget the sampled rows are exported and the export dialog says so).
+* **极速模式没有 JavaScript 引擎**：全靠脚本渲染的网站请用浏览器模式（或者用“等一等”+ 接口地址）。
+* 需要 `fetch`、定时器的 `{{script}}` 探测，只有浏览器模式能跑。
+* 不做代理、不做反爬对抗、不做分布式、不做定时任务 —— 这就是个“一个人在手机上用”的工具。
+* 报告里每列只展示 12 行样例；导出最多 12 万个格子，超了就只导样例行，导出弹窗会写清楚。

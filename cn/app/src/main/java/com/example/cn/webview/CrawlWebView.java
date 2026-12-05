@@ -28,7 +28,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The instrumented browser surface used by LIVE SCOPE and the webview crawl backend.
+ * 取点浏览器和浏览器模式抓取共用的、被改造过的 WebView。
  *
  * <p>Responsibilities:</p>
  * <ul>
@@ -81,7 +81,7 @@ public class CrawlWebView extends WebView {
             public void onPageEvent(JSONObject event) {
                 String type = event.optString("type", "?");
                 if ("agent-ready".equals(type)) {
-                    RunLog.ok("page", "agent ready · " + Fmt.clip(event.optString("title"), 60));
+                    RunLog.ok("page", "网页助手就绪 · " + Fmt.clip(event.optString("title"), 60));
                 } else if ("pick".equals(type)) {
                     JSONObject info = event.optJSONObject("info");
                     if (info != null) {
@@ -160,7 +160,7 @@ public class CrawlWebView extends WebView {
                 if (req != null && req.isForMainFrame()) {
                     errorCount++;
                     String desc = err == null ? "?" : String.valueOf(err.getDescription());
-                    RunLog.error("nav", "load failed · " + desc);
+                    RunLog.error("nav", "网页打不开 · " + desc);
                     if (observer != null) {
                         observer.onFailed(req.getUrl() == null ? "" : req.getUrl().toString(), desc);
                     }
@@ -170,7 +170,7 @@ public class CrawlWebView extends WebView {
             @Override
             public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
                 errorCount++;
-                RunLog.warn("nav", "ssl issue, continuing (lab scope)");
+                RunLog.warn("nav", "证书有点问题，先继续（仅测试用）");
                 handler.proceed();
             }
 
@@ -195,7 +195,7 @@ public class CrawlWebView extends WebView {
                 String url = req == null || req.getUrl() == null ? "" : req.getUrl().toString();
                 if (url.startsWith("intent:") || url.startsWith("market:") || url.startsWith("tg:")) {
                     blockedCount++;
-                    RunLog.warn("nav", "blocked external scheme · " + Fmt.clip(url, 80));
+                    RunLog.warn("nav", "拦下了跳到别的 App 的链接 · " + Fmt.clip(url, 80));
                     return true;
                 }
                 RunLog.net("nav", "→ " + Fmt.clip(url, 120));
@@ -273,14 +273,14 @@ public class CrawlWebView extends WebView {
             if (pickMode) {
                 evaluateJavascript("window.__sdeck && window.__sdeck.startPick()", null);
             }
-            RunLog.trace("page", "agent injected · " + Fmt.clip(url, 90));
+            RunLog.trace("page", "已注入网页助手 · " + Fmt.clip(url, 90));
         });
     }
 
     public void startPick() {
         pickMode = true;
         evaluateJavascript("window.__sdeck && window.__sdeck.startPick()", null);
-        RunLog.pick("picker", "tap an element to capture a selector");
+        RunLog.pick("picker", "在网页上点一下要抓的地方");
     }
 
     public void stopPick() {
@@ -297,11 +297,11 @@ public class CrawlWebView extends WebView {
         String js = "(function(){try{var s=window.__sdeck;if(!s)return 0;"
                 + "var n=document.querySelectorAll(" + JSONObject.quote(selector) + ").length;"
                 + "return n;}catch(e){return -1;}})()";
-        evaluateJavascript(js, value -> RunLog.info("picker", "preview " + selector + " → " + value));
+        evaluateJavascript(js, value -> RunLog.info("picker", "预览 " + selector + " → " + value));
     }
 
     public void load(String url) {
-        RunLog.net("nav", "load " + Fmt.clip(url, 140));
+        RunLog.net("nav", "加载 " + Fmt.clip(url, 140));
         loadUrl(url);
     }
 
@@ -348,7 +348,7 @@ public class CrawlWebView extends WebView {
             removeAllViews();
             destroy();
         } catch (Throwable t) {
-            RunLog.warn("webview", "destroy: " + t.getMessage());
+            RunLog.warn("webview", "关闭网页时出问题：" + t.getMessage());
         }
     }
 

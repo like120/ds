@@ -247,6 +247,62 @@ def check_layout_hygiene():
                                "width" if orient == "horizontal" else "height", dim))
 
 
+# newlines/tabs are not user-visible text
+_NOT_TEXT = {"\n", "\\n", "—", "-"}
+
+
+def check_hardcoded_ui_text():
+    """User-visible strings belong in strings.xml: hardcoded text is how untranslated
+    English (and typos) sneak back into the layouts, and lint flags it anyway."""
+    for f in glob.glob(os.path.join(SRC, "res", "layout", "*.xml")):
+        try:
+            root = ET.parse(f).getroot()
+        except Exception:
+            continue
+        base = os.path.basename(f)
+        for el in root.iter():
+            for attr in ("text", "hint"):
+                val = el.get(ANDROID_NS + attr)
+                if not val or val.startswith("@") or val.startswith("?"):
+                    continue
+                if val.strip() in _NOT_TEXT:
+                    continue
+                err("%s: %s is hardcoded (%r) — use @string/" % (base, attr, val[:28]))
+
+
+_UI_CALLS = ("RunLog.trace(", "RunLog.debug(", "RunLog.info(", "RunLog.ok(", "RunLog.net(",
+             "RunLog.data(", "RunLog.pick(", "RunLog.warn(", "RunLog.error(", "RunLog.sys(",
+             "setText(", "setMessage(", "setTitle(", "setPositiveButton(", "setNegativeButton(",
+             "toastLog(", "setBanner(")
+# selector/json/js fragments that legitimately start a string
+_NOT_PROSE = ("{", "(", "http", "https", "div", "table", "tr.", "li.", "a[", ".", "#", "[",
+              "%", "__", "-", "\"", "\\", "<", ">")
+
+
+def check_ui_string_language():
+    """The UI is Chinese; a user-visible call whose first literal is plain English prose is
+    either an untranslated leftover or a UI string that belongs in strings.xml."""
+    cjk = re.compile(r"[\u4e00-\u9fff]")
+    for f in java_files():
+        rel = os.path.relpath(f, ROOT)
+        for i, line in enumerate(open(f, encoding="utf-8").read().splitlines(), 1):
+            stripped = line.strip()
+            if stripped.startswith(("*", "//", "/*")):
+                continue
+            if not any(call in line for call in _UI_CALLS):
+                continue
+            m = re.search(r'"((?:[^"\\]|\\.){2,})"', line)
+            if not m:
+                continue
+            text = m.group(1)
+            if cjk.search(text) or not re.search(r"[A-Za-z]{2,}\s+[A-Za-z]{2,}", text):
+                continue
+            if text.startswith(_NOT_PROSE):
+                continue
+            warn("%s:%d: user-facing English string (%r) — translate it or move it to strings.xml"
+                 % (rel, i, text[:40]))
+
+
 def check_foreground_service_permissions():
     man = os.path.join(SRC, "AndroidManifest.xml")
     txt = open(man, encoding="utf-8").read()
@@ -566,6 +622,8 @@ def main():
     check_self_recursion()
     check_foreground_service_permissions()
     check_layout_hygiene()
+    check_hardcoded_ui_text()
+    check_ui_string_language()
     check_manifest_classes()
     check_unused_imports()
     check_imports()

@@ -15,7 +15,7 @@
         android:layout_height="wrap_content"
         android:fontFamily="monospace"
         android:letterSpacing="0.2"
-        android:text="SIGNAL/DECK"
+        android:text="@string/nav_header_title_big"
         android:textColor="@color/text_hi"
         android:textSize="19sp"
         android:textStyle="bold" />
@@ -53,7 +53,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:text="0"
+                android:text="@string/ui_zero"
                 android:textColor="@color/text_hi"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -63,7 +63,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
                 android:letterSpacing="0.1"
-                android:text="RUNS"
+                android:text="@string/metric_runs"
                 android:textColor="@color/text_dim"
                 android:textSize="8sp" />
         </LinearLayout>
@@ -79,7 +79,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:text="0"
+                android:text="@string/ui_zero"
                 android:textColor="@color/text_hi"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -89,7 +89,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
                 android:letterSpacing="0.1"
-                android:text="ROWS"
+                android:text="@string/metric_rows"
                 android:textColor="@color/text_dim"
                 android:textSize="8sp" />
         </LinearLayout>
@@ -105,7 +105,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:text="0"
+                android:text="@string/ui_zero"
                 android:textColor="@color/text_hi"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -115,7 +115,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
                 android:letterSpacing="0.1"
-                android:text="PAGES"
+                android:text="@string/metric_pages"
                 android:textColor="@color/text_dim"
                 android:textSize="8sp" />
         </LinearLayout>

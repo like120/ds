@@ -72,7 +72,7 @@ public class BrowserActivity extends AppCompatActivity implements CrawlWebView.P
         if (url == null || url.isEmpty()) {
             url = "https://quotes.toscrape.com/";
         }
-        b.brTitle.setText(Backend.webview() ? "RENDERED RUNNER" : "WEBVIEW SCOPE");
+        b.brTitle.setText(Backend.webview() ? "浏览器里跑" : "浏览器取点");
         b.brWeb.load(url);
         String graphId = getIntent().getStringExtra(EXTRA_GRAPH_ID);
         if (graphId != null) {
@@ -89,21 +89,21 @@ public class BrowserActivity extends AppCompatActivity implements CrawlWebView.P
         b.brReload.setOnClickListener(v -> b.brWeb.reload());
         b.brPick.setOnClickListener(v -> {
             b.brWeb.startPick();
-            b.brStatus.setText("picker armed · tap an element");
+            b.brStatus.setText("点选已打开 · 在网页上点一下");
             pickedOnce = false;
         });
         b.brStop.setOnClickListener(v -> {
             if (ownsRun) {
                 RunService.get().abort();
-                b.brStatus.setText("aborting…");
+                b.brStatus.setText("正在停下…");
             } else {
-                b.brStatus.setText("this window does not own a run");
+                b.brStatus.setText("这个窗口不负责当前这次运行");
             }
         });
         b.brLogs.setOnClickListener(v -> {
             showLogs = !showLogs;
             b.brLogContainer.setVisibility(showLogs ? View.VISIBLE : View.GONE);
-            b.brLogs.setText(showLogs ? "LOGS ▲" : "LOGS ▼");
+            b.brLogs.setText(showLogs ? "日志 ▲" : "日志 ▼");
         });
         b.brWeb.setNavObserver(new CrawlWebView.NavObserver() {
             @Override
@@ -120,7 +120,7 @@ public class BrowserActivity extends AppCompatActivity implements CrawlWebView.P
 
             @Override
             public void onFailed(String url, String reason) {
-                b.brStatus.setText("load failed · " + reason);
+                b.brStatus.setText("网页打不开 · " + reason);
                 b.brProgress.setVisibility(View.INVISIBLE);
             }
         });
@@ -136,11 +136,11 @@ public class BrowserActivity extends AppCompatActivity implements CrawlWebView.P
 
     private void startCrawl(Graph g) {
         if (RunService.get().isRunning()) {
-            RunLog.warn("browser", "a crawl is already running · this window is scope-only");
-            b.brStatus.setText("another crawl is in flight · scope only");
+            RunLog.warn("browser", "已经有一个抓取在跑了 · 这个窗口只能看");
+            b.brStatus.setText("别的抓取还在跑，这里只能看不能抓");
             return;
         }
-        b.brStatus.setText("launching " + g.nodes.size() + " node pipeline");
+        b.brStatus.setText("准备跑一个 " + g.nodes.size() + " 步的流程");
         RunService.get().observe(observer);
         ownsRun = RunService.get().start(g, b.brWeb, true);
     }
@@ -158,12 +158,12 @@ public class BrowserActivity extends AppCompatActivity implements CrawlWebView.P
         @Override
         public void onAborted() {
             // tear the webview session down so the engine thread leaves its await loop
-            RunLog.warn("browser", "abort propagated to page session");
+            RunLog.warn("browser", "已让正在等的步骤立刻返回");
         }
 
         @Override
         public void onStarted(Graph graph, RunRecord record) {
-            b.brStatus.setText("run " + record.id + " · " + graph.nodes.size() + " nodes");
+            b.brStatus.setText("运行 " + record.id + " · " + graph.nodes.size() + " 步");
         }
 
         @Override
@@ -175,11 +175,11 @@ public class BrowserActivity extends AppCompatActivity implements CrawlWebView.P
 
         @Override
         public void onFinished(RunRecord record) {
-            b.brStatus.setText("finished · " + record.status.toUpperCase() + " · "
+            b.brStatus.setText("跑完了 · " + com.example.cn.core.Status.label(record.status) + " · "
                     + record.rows + " rows · " + Fmt.ms(record.durationMs()));
             b.brRunProgress.setProgress(record.errors == 0 ? 100 : 60);
             b.brStatus.setTextColor(record.errors == 0 ? 0xFF2EE6A8 : 0xFFFFB020);
-            RunLog.sys("browser", "run complete, opening report");
+            RunLog.sys("browser", "跑完了，正在打开报告");
             com.example.cn.ui.jobs.RunDetailActivity.open(BrowserActivity.this, record.id);
         }
     };
@@ -193,7 +193,7 @@ public class BrowserActivity extends AppCompatActivity implements CrawlWebView.P
                 return;
             }
             String selector = info.optString("selector");
-            b.brStatus.setText("picked " + Fmt.clip(selector, 44));
+            b.brStatus.setText("已选中 " + Fmt.clip(selector, 44));
             pickedOnce = true;
             String js = "(function(){try{var els=document.querySelectorAll("
                     + JSONObject.quote(selector) + ");var out=[];"
@@ -211,7 +211,7 @@ public class BrowserActivity extends AppCompatActivity implements CrawlWebView.P
                 b.brOverlay.setMatches(json, 1f);
                 b.brOverlay.setCaption(selector);
             });
-            RunLog.pick("browser", "selector captured " + selector);
+            RunLog.pick("browser", "已抓到选择器 " + selector);
         }
     }
 

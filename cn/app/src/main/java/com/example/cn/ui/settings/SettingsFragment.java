@@ -21,7 +21,6 @@ import com.example.cn.databinding.FragmentSettingsBinding;
 import org.json.JSONObject;
 
 import java.io.File;
-import java.util.Locale;
 
 /** Backend selection, execution limits, instrumentation toggles and storage tools. */
 public class SettingsFragment extends Fragment {
@@ -63,7 +62,7 @@ public class SettingsFragment extends Fragment {
         b.stOverlay.setOnCheckedChangeListener((v, c) -> Settings.put(Settings.K_HIGHLIGHT, c));
 
         b.stWipe.setOnClickListener(v -> confirm("WIPE RUN ARCHIVE",
-                "Delete every stored run record? Graphs are kept.", () -> {
+                "把所有运行记录都删掉？流程本身不动。", () -> {
                     GraphStore st = App.store();
                     if (st == null) {
                         return;
@@ -78,14 +77,14 @@ public class SettingsFragment extends Fragment {
 
         b.stCookies.setOnClickListener(v -> {
             com.example.cn.webview.CrawlWebView.clearCookies();
-            RunLog.ok("settings", "cookies cleared");
+            RunLog.ok("settings", "登录状态已清除");
         });
 
         b.stReset.setOnClickListener(v -> confirm("RESET EVERYTHING",
-                "Preferences return to defaults. Graphs and runs are untouched.", () -> {
+                "设置恢复默认。流程和运行记录都不动。", () -> {
                     Settings.reset();
                     refreshBackendUi();
-                    RunLog.warn("settings", "preferences reset");
+                    RunLog.warn("settings", "设置已恢复默认");
                 }));
 
         refreshBackendUi();
@@ -95,7 +94,7 @@ public class SettingsFragment extends Fragment {
     private void choose(String mode) {
         Settings.setBackend(mode);
         refreshBackendUi();
-        RunLog.sys("settings", "backend → " + mode.toUpperCase(Locale.US));
+        RunLog.sys("settings", "抓取方式 → " + com.example.cn.core.Backend.label(mode));
     }
 
     private void refreshBackendUi() {
@@ -136,14 +135,14 @@ public class SettingsFragment extends Fragment {
         long runs = dirSize(st.runDir());
         long exports = dirSize(st.exportDir());
         long total = st.storageBytes();
-        String text = "pipelines    " + agg.optInt("graphs") + " files · " + Fmt.bytes(graphs) + "\n"
-                + "runs         " + agg.optInt("runs") + " files · " + Fmt.bytes(runs) + "\n"
-                + "exports      " + Fmt.bytes(exports) + "\n"
-                + "total        " + Fmt.bytes(total) + "\n"
-                + "rows stored  " + agg.optInt("rows") + "\n"
-                + "requests     " + agg.optInt("requests") + "\n"
-                + "errors       " + agg.optInt("errors") + "\n"
-                + "root         " + requireContext().getFilesDir().getAbsolutePath();
+        String text = "流程      " + agg.optInt("graphs") + " 个文件 · " + Fmt.bytes(graphs) + "\n"
+                + "运行记录  " + agg.optInt("runs") + " 个文件 · " + Fmt.bytes(runs) + "\n"
+                + "导出文件  " + Fmt.bytes(exports) + "\n"
+                + "一共占用  " + Fmt.bytes(total) + "\n"
+                + "累计行数  " + agg.optInt("rows") + "\n"
+                + "请求次数  " + agg.optInt("requests") + "\n"
+                + "报错次数  " + agg.optInt("errors") + "\n"
+                + "存放位置  " + requireContext().getFilesDir().getAbsolutePath();
         b.stStorage.setText(text);
     }
 
@@ -166,8 +165,8 @@ public class SettingsFragment extends Fragment {
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                 .setTitle(title)
                 .setMessage(message)
-                .setPositiveButton("CONFIRM", (d, w) -> action.run())
-                .setNegativeButton("CANCEL", null)
+                .setPositiveButton("确定", (d, w) -> action.run())
+                .setNegativeButton("取消", null)
                 .show();
     }
 

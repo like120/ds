@@ -22,7 +22,7 @@
         android:ellipsize="end"
         android:fontFamily="monospace"
         android:maxLines="1"
-        android:text="node"
+        android:text="@string/ui_node"
         android:textColor="@color/text_mid"
         android:textSize="9sp" />
 
@@ -32,7 +32,7 @@
         android:layout_height="wrap_content"
         android:fontFamily="monospace"
         android:gravity="end"
-        android:text="0"
+        android:text="@string/ui_zero"
         android:textColor="@color/text_dim"
         android:textSize="8.5sp" />
 
@@ -42,7 +42,7 @@
         android:layout_height="wrap_content"
         android:fontFamily="monospace"
         android:gravity="end"
-        android:text="0ms"
+        android:text="@string/item_timing_ms"
         android:textColor="@color/neon_cyan"
         android:textSize="9sp" />
 </LinearLayout>

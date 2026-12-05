@@ -22,7 +22,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
             android:letterSpacing="0.2"
-            android:text="SIGNAL/DECK · WALL"
+            android:text="@string/wall_brand"
             android:textColor="@color/text_hi"
             android:textSize="10sp"
             android:textStyle="bold" />
@@ -42,7 +42,7 @@
             android:ellipsize="end"
             android:fontFamily="monospace"
             android:maxLines="1"
-            android:text="no pipeline"
+            android:text="@string/wall_no_pipeline"
             android:textColor="@color/neon_cyan"
             android:textSize="8.5sp" />
 
@@ -51,7 +51,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
-            android:text="idle"
+            android:text="@string/ui_idle"
             android:textColor="@color/text_low"
             android:textSize="8.5sp" />
 
@@ -65,7 +65,7 @@
             android:gravity="center"
             android:paddingStart="10dp"
             android:paddingEnd="10dp"
-            android:text="RUN"
+            android:text="@string/ui_run"
             android:textColor="@color/neon_mint"
             android:textSize="8.5sp" />
 
@@ -79,7 +79,7 @@
             android:gravity="center"
             android:paddingStart="10dp"
             android:paddingEnd="10dp"
-            android:text="EXIT"
+            android:text="@string/wall_exit"
             android:textColor="@color/neon_red"
             android:textSize="8.5sp" />
     </LinearLayout>
@@ -115,7 +115,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="EVENT STREAM"
+                        android:text="@string/home_event_stream"
                         style="@style/Text.App.Section" />
 
                     <FrameLayout
@@ -153,7 +153,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="FABRIC MAP"
+                            android:text="@string/home_fabric_map"
                             style="@style/Text.App.Section" />
 
                         <TextView
@@ -161,7 +161,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
-                            android:text="82% OK"
+                            android:text="@string/home_fabric_pct"
                             android:textColor="@color/neon_mint"
                             android:textSize="8sp" />
                     </LinearLayout>
@@ -186,7 +186,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:fontFamily="monospace"
-                            android:text="PAGES 0"
+                            android:text="@string/metric_pages"
                             android:textColor="@color/neon_cyan"
                             android:textSize="8.5sp" />
 
@@ -196,7 +196,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:fontFamily="monospace"
-                            android:text="ROWS 0"
+                            android:text="@string/metric_rows"
                             android:textColor="@color/neon_mint"
                             android:textSize="8.5sp" />
 
@@ -206,7 +206,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:fontFamily="monospace"
-                            android:text="REQ 0"
+                            android:text="@string/metric_reqs"
                             android:textColor="@color/neon_rose"
                             android:textSize="8.5sp" />
                     </LinearLayout>
@@ -237,7 +237,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="PIPELINE GRAPH"
+                        android:text="@string/wall_graph"
                         style="@style/Text.App.Section" />
 
                     <com.example.cn.ui.views.NodeGraphView
@@ -266,7 +266,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="PIPELINE SOURCE"
+                        android:text="@string/wall_source"
                         style="@style/Text.App.Section" />
 
                     <ScrollView
@@ -282,7 +282,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:fontFamily="monospace"
-                            android:text="—"
+                            android:text="@string/ui_dash"
                             android:textColor="@color/text_mid"
                             android:textSize="7.5sp" />
                     </ScrollView>

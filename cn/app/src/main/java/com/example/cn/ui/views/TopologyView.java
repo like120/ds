@@ -283,18 +283,18 @@ public class TopologyView extends View {
         pText.setColor(0xFFDCEBF8);
         pText.setTextSize(dp(9f));
         pText.setTypeface(Typeface.create(Typeface.MONOSPACE, Typeface.BOLD));
-        String label = "ENGINE";
+        String label = "引擎";
         canvas.drawText(label, cx - pText.measureText(label) / 2f, cy + dp(3f), pText);
         pText.setTextSize(dp(8f));
         pText.setTypeface(Typeface.MONOSPACE);
         pSmall.setColor(0xFF7FE8F8);
-        String hits = totalHits + " pkts";
+        String hits = totalHits + " 次";
         canvas.drawText(hits, cx - pSmall.measureText(hits) / 2f, cy + dp(14f), pSmall);
 
         // verdict watermark
         pSmall.setColor(0xFF1F3A52);
         pSmall.setTextSize(dp(8f));
-        String head = String.format(Locale.US, "CRAWL FABRIC · %d HOSTS · %d PACKETS",
+        String head = String.format(Locale.US, "访问过的网站 %d 个 · 请求 %d 次",
                 hosts.size(), packets.size());
         canvas.drawText(head, dp(10), getHeight() - dp(10), pSmall);
     }

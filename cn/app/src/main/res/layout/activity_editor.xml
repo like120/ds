@@ -22,7 +22,7 @@
             android:layout_width="42dp"
             android:layout_height="42dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="back"
+            android:contentDescription="@string/a11y_back"
             android:src="@drawable/ic_chevron"
             android:rotation="180"
             app:tint="@color/text_mid" />
@@ -40,7 +40,7 @@
                 android:fontFamily="monospace"
                 android:letterSpacing="0.1"
                 android:maxLines="1"
-                android:text="GRAPH STUDIO"
+                android:text="@string/studio_title"
                 android:textColor="@color/text_hi"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -50,7 +50,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:text="0 nodes · unsaved"
+                android:text="@string/editor_nodes_unsaved"
                 android:textColor="@color/text_dim"
                 android:textSize="8.5sp" />
         </LinearLayout>
@@ -60,7 +60,7 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="autolayout"
+            android:contentDescription="@string/a11y_autolayout"
             android:src="@drawable/ic_fit"
             app:tint="@color/text_mid" />
 
@@ -69,7 +69,7 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="zoom"
+            android:contentDescription="@string/a11y_zoom"
             android:src="@drawable/ic_zoom_in"
             app:tint="@color/text_mid" />
 
@@ -167,7 +167,7 @@
                 android:layout_marginEnd="10dp"
                 android:layout_marginBottom="26dp"
                 android:fontFamily="monospace"
-                android:text="tap a node to inspect · long-press to drag"
+                android:text="@string/editor_hint"
                 android:textColor="@color/text_dim"
                 android:textSize="8sp" />
 
@@ -212,7 +212,7 @@
                 android:layout_weight="1"
                 android:fontFamily="monospace"
                 android:letterSpacing="0.1"
-                android:text="INSPECTOR"
+                android:text="@string/editor_inspector"
                 android:textColor="@color/text_hi"
                 android:textSize="10.5sp"
                 android:textStyle="bold" />
@@ -227,7 +227,7 @@
                 android:paddingTop="2dp"
                 android:paddingEnd="7dp"
                 android:paddingBottom="2dp"
-                android:text="—"
+                android:text="@string/ui_dash"
                 android:textColor="@color/neon_cyan"
                 android:textSize="8sp" />
 
@@ -278,7 +278,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:text="HIDE"
+                android:text="@string/ui_hide"
                 android:textColor="@color/text_low"
                 android:textSize="8sp" />
         </LinearLayout>

@@ -17,7 +17,7 @@
         android:ellipsize="end"
         android:fontFamily="monospace"
         android:maxLines="1"
-        android:text="pipeline"
+        android:text="@string/ui_pipeline"
         android:textColor="@color/text_hi"
         android:textSize="12sp"
         android:textStyle="bold" />
@@ -30,7 +30,7 @@
         android:ellipsize="end"
         android:fontFamily="monospace"
         android:maxLines="1"
-        android:text="NAVIGATE › SELECT"
+        android:text="@string/item_flow_short"
         android:textColor="@color/neon_cyan"
         android:textSize="8.5sp" />
 
@@ -52,7 +52,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:text="0 nodes"
+                android:text="@string/launch_nodes"
                 android:textColor="@color/text_dim"
                 android:textSize="8sp" />
 
@@ -63,7 +63,7 @@
                 android:ellipsize="middle"
                 android:fontFamily="monospace"
                 android:maxLines="1"
-                android:text="https://"
+                android:text="@string/ui_https"
                 android:textColor="@color/text_dim"
                 android:textSize="8sp" />
         </LinearLayout>
@@ -77,7 +77,7 @@
             android:gravity="center"
             android:paddingStart="11dp"
             android:paddingEnd="11dp"
-            android:text="RUN"
+            android:text="@string/ui_run"
             android:textColor="@color/neon_mint"
             android:textSize="8.5sp" />
 
@@ -91,7 +91,7 @@
             android:gravity="center"
             android:paddingStart="11dp"
             android:paddingEnd="11dp"
-            android:text="EDIT"
+            android:text="@string/ui_edit"
             android:textColor="@color/neon_cyan"
             android:textSize="8.5sp" />
     </LinearLayout>

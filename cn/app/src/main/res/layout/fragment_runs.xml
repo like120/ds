@@ -27,7 +27,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
                 android:letterSpacing="0.18"
-                android:text="RUN ARCHIVE"
+                android:text="@string/runs_title"
                 android:textColor="@color/text_hi"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -37,7 +37,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:text="0 runs · 0 rows"
+                android:text="@string/runs_count"
                 android:textColor="@color/text_dim"
                 android:textSize="8.5sp" />
         </LinearLayout>
@@ -51,7 +51,7 @@
             android:gravity="center"
             android:paddingStart="14dp"
             android:paddingEnd="14dp"
-            android:text="NEW RUN"
+            android:text="@string/runs_new"
             android:textColor="#FF04141A"
             android:textSize="9.5sp"
             android:textStyle="bold" />
@@ -66,7 +66,7 @@
             android:gravity="center"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
-            android:text="CLEAR"
+            android:text="@string/ui_clear"
             android:textColor="@color/text_dim"
             android:textSize="9.5sp" />
     </LinearLayout>
@@ -89,7 +89,7 @@
         android:fontFamily="monospace"
         android:gravity="center"
         android:padding="30dp"
-        android:text="no runs yet\n\nexecute a pipeline from the deck\nor the graph studio"
+        android:text="@string/runs_empty"
         android:textColor="@color/text_dim"
         android:textSize="10sp"
         android:visibility="gone" />

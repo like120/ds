@@ -21,7 +21,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
             android:letterSpacing="0.16"
-            android:text="TELEMETRY"
+            android:text="@string/telemetry_title"
             android:textColor="@color/text_hi"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -30,7 +30,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
-            android:text="fabric analytics · aggregate of all runs"
+            android:text="@string/telemetry_sub"
             android:textColor="@color/text_dim"
             android:textSize="8.5sp" />
 
@@ -81,7 +81,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:layout_marginBottom="7dp"
-            android:text="NODE TYPE DISTRIBUTION"
+            android:text="@string/telemetry_nodes"
             style="@style/Text.App.PanelTitle" />
 
         <LinearLayout
@@ -97,7 +97,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:layout_marginBottom="7dp"
-            android:text="DOMAIN ACTIVITY"
+            android:text="@string/telemetry_domains"
             style="@style/Text.App.PanelTitle" />
 
         <LinearLayout
@@ -113,7 +113,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
             android:layout_marginBottom="7dp"
-            android:text="THROUGHPUT"
+            android:text="@string/telemetry_throughput"
             style="@style/Text.App.PanelTitle" />
 
         <com.example.cn.ui.views.PanelView
@@ -138,7 +138,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:fontFamily="monospace"
-                    android:text="rows / second"
+                    android:text="@string/telemetry_rate"
                     android:textColor="@color/text_dim"
                     android:textSize="8.5sp" />
             </LinearLayout>

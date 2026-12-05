@@ -18,7 +18,7 @@
         android:layout_marginBottom="10dp"
         android:fontFamily="monospace"
         android:letterSpacing="0.18"
-        android:text="SYSTEM"
+        android:text="@string/sys_title"
         android:textColor="@color/text_hi"
         android:textSize="12sp"
         android:textStyle="bold" />
@@ -39,7 +39,7 @@
             android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:fontFamily="monospace"
-            android:text="settings &amp; limits"
+            android:text="@string/sys_settings"
             android:textColor="@color/text_hi"
             android:textSize="11sp" />
 
@@ -66,7 +66,7 @@
             android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:fontFamily="monospace"
-            android:text="clear event log"
+            android:text="@string/sys_clear_log"
             android:textColor="@color/text_hi"
             android:textSize="11sp" />
     </LinearLayout>
@@ -87,7 +87,7 @@
             android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:fontFamily="monospace"
-            android:text="open live scope · sandbox site"
+            android:text="@string/sys_open_live"
             android:textColor="@color/text_hi"
             android:textSize="11sp" />
     </LinearLayout>
@@ -108,7 +108,7 @@
             android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:fontFamily="monospace"
-            android:text="abort active crawl"
+            android:text="@string/sys_abort"
             android:textColor="@color/text_hi"
             android:textSize="11sp" />
     </LinearLayout>
@@ -129,7 +129,7 @@
             android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:fontFamily="monospace"
-            android:text="about this build"
+            android:text="@string/sys_about"
             android:textColor="@color/text_hi"
             android:textSize="11sp" />
     </LinearLayout>

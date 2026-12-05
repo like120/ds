@@ -27,7 +27,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
                 android:letterSpacing="0.16"
-                android:text="PIPELINE LIBRARY"
+                android:text="@string/gallery_title"
                 android:textColor="@color/text_hi"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -37,7 +37,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="monospace"
-                android:text="0 graphs"
+                android:text="@string/gallery_count"
                 android:textColor="@color/text_dim"
                 android:textSize="8.5sp" />
         </LinearLayout>
@@ -89,7 +89,7 @@
             android:ellipsize="end"
             android:fontFamily="monospace"
             android:maxLines="1"
-            android:text="—"
+            android:text="@string/ui_dash"
             android:textColor="@color/text_hi"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -103,7 +103,7 @@
             android:gravity="center"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
-            android:text="RUN"
+            android:text="@string/ui_run"
             android:textColor="@color/neon_mint"
             android:textSize="9sp" />
 
@@ -117,7 +117,7 @@
             android:gravity="center"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
-            android:text="OPEN STUDIO"
+            android:text="@string/gallery_open_studio"
             android:textColor="#FF04141A"
             android:textSize="9sp"
             android:textStyle="bold" />
@@ -133,7 +133,7 @@
         android:ellipsize="end"
         android:fontFamily="monospace"
         android:maxLines="1"
-        android:text="—"
+        android:text="@string/ui_dash"
         android:textColor="@color/neon_cyan"
         android:textSize="8.5sp" />
 

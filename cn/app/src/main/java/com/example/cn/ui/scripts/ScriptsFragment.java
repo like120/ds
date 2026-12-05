@@ -56,7 +56,7 @@ public class ScriptsFragment extends Fragment {
             }
             String json = arr.toString();
             b.scJson.setText(pretty(json));
-            RunLog.ok("scripts", "exported " + arr.length() + " pipelines · " + json.length() + " bytes");
+            RunLog.ok("scripts", "导出了 " + arr.length() + " 个流程 · 共 " + json.length() + " 字节");
             share(json);
         });
         b.scImport.setOnClickListener(v -> importDialog());
@@ -68,7 +68,7 @@ public class ScriptsFragment extends Fragment {
             Graph g = SampleLibrary.hackerNews();
             g.id = "g" + Long.toString(System.currentTimeMillis(), 36);
             store.save(g);
-            RunLog.ok("scripts", "sample installed · " + (store.all().size() - before) + " new");
+            RunLog.ok("scripts", "装好了示例流程 · 新增 " + (store.all().size() - before) + " 个");
             refresh();
         });
         buildReference();
@@ -102,18 +102,18 @@ public class ScriptsFragment extends Fragment {
         wrap.setPadding(dp(16), dp(8), dp(16), 0);
         wrap.addView(et);
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-                .setTitle("IMPORT PIPELINE JSON")
+                .setTitle("导入流程 JSON")
                 .setView(wrap)
-                .setPositiveButton("IMPORT", (d, w) -> {
+                .setPositiveButton("导入", (d, w) -> {
                     String id = store.importJson(et.getText().toString());
                     if (id == null) {
-                        RunLog.error("scripts", "import rejected · malformed json");
+                        RunLog.error("scripts", "导入失败：JSON 格式不对");
                         return;
                     }
-                    RunLog.ok("scripts", "pipeline imported as " + id);
+                    RunLog.ok("scripts", "流程已导入，编号 " + id);
                     refresh();
                 })
-                .setNegativeButton("CANCEL", null)
+                .setNegativeButton("取消", null)
                 .show();
     }
 
@@ -131,7 +131,7 @@ public class ScriptsFragment extends Fragment {
             i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivity(android.content.Intent.createChooser(i, "share pipelines"));
         } catch (Exception e) {
-            RunLog.error("scripts", "share failed: " + e.getMessage());
+            RunLog.error("scripts", "分享失败：" + e.getMessage());
         }
     }
 
@@ -161,23 +161,24 @@ public class ScriptsFragment extends Fragment {
     }
 
     private void buildTokens() {
-        String tokens = "{{text}}            visible text of the match\n"
-                + "{{html}}            inner html\n"
-                + "{{outer}}           outer html\n"
-                + "{{title}}           h1/h2/h3/a fallback\n"
-                + "{{href}}            first link (absolute)\n"
-                + "{{src}}             first image source\n"
-                + "{{attr:data-id}}    attribute of the match\n"
-                + "{{.price}}          itemprop/class lookup\n"
-                + "{{td[2]}}           nth table cell\n"
-                + "{{el:h2 a}}         text of a descendant\n"
-                + "{{el:h2 a|href}}    attribute of a descendant\n"
-                + "{{var:name}}        run variable\n"
-                + "{{row:0}}           earlier row summary\n"
-                + "\nJS probes (webview backend)\n"
-                + "__meta   page title/url/height/link counts\n"
-                + "__links  harvested anchors\n"
-                + "__jsonld JSON-LD payloads";
+        String tokens = "抓取时能用的写法（写在“抓什么”那一格里）：\n\n"
+                + "{{text}}            元素里看到的文字\n"
+                + "{{html}}            元素里面的 HTML\n"
+                + "{{outer}}           元素自己的 HTML（连标签一起）\n"
+                + "{{title}}           标题：优先 h1/h2/h3，其次链接文字\n"
+                + "{{href}}            第一个链接（自动补全成完整网址）\n"
+                + "{{src}}             第一张图片的地址\n"
+                + "{{attr:data-id}}    这个元素的某个属性\n"
+                + "{{.price}}          按 class / itemprop 找里面的价格\n"
+                + "{{td[2]}}           表格里的第 2 个格子\n"
+                + "{{el:h2 a}}         元素里面某个子元素的文字\n"
+                + "{{el:h2 a|href}}    子元素的某个属性\n"
+                + "{{var:name}}        流程里存过的变量\n"
+                + "{{row:0}}           前面某一行已经抓到的内容\n\n"
+                + "在浏览器模式下还能用这几个现成的检查：\n"
+                + "__meta   网页标题、地址、高度、链接数\n"
+                + "__links  页面上所有链接\n"
+                + "__jsonld 网页里的 JSON-LD 数据";
         b.scTokens.setText(tokens);
     }
 

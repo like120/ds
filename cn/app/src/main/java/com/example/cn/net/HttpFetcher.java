@@ -211,7 +211,7 @@ public final class HttpFetcher {
             bos.write(buf, 0, n);
             total += n;
             if (total > MAX_BODY) {
-                RunLog.warn("http", "body truncated at " + humanSize(MAX_BODY));
+                RunLog.warn("http", "内容过长，已截断到 " + humanSize(MAX_BODY));
                 break;
             }
         }

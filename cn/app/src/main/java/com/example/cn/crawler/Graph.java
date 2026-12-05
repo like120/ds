@@ -20,7 +20,7 @@ public final class Graph {
 
     public Graph() {
         this.id = "g" + Long.toString(System.currentTimeMillis(), 36);
-        this.name = "untitled pipeline";
+        this.name = "新建的流程";
         this.updatedAt = System.currentTimeMillis();
     }
 
@@ -127,6 +127,6 @@ public final class Graph {
             }
             b.append(GraphNode.meta(n.type).title);
         }
-        return b.length() == 0 ? "(empty pipeline)" : b.toString();
+        return b.length() == 0 ? "（还是空的）" : b.toString();
     }
 }

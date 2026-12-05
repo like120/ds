@@ -156,32 +156,32 @@ public final class GraphNode {
     private static final List<Type> CATALOG = new ArrayList<>();
 
     static {
-        CATALOG.add(new Type(T_NAVIGATE, "NAVIGATE", "globe", 0x22D3EE,
-                "open a url inside the instrumented webview", "url", "waitMs"));
-        CATALOG.add(new Type(T_WAIT, "WAIT", "timer", 0x6A8399,
-                "hold the engine until the page settles", "waitMs", "ready"));
-        CATALOG.add(new Type(T_SELECT, "SELECT", "target", 0xFF2D95,
-                "collect a list of page elements by selector", "selector", "field", "maxItems"));
-        CATALOG.add(new Type(T_EXTRACT, "EXTRACT", "layers", 0x9BE22D,
-                "read text / html / attr off each matched element",
+        CATALOG.add(new Type(T_NAVIGATE, "打开网页", "globe", 0x22D3EE,
+                "先打开一个网址，后面的步骤都在这个页面上做", "url", "waitMs"));
+        CATALOG.add(new Type(T_WAIT, "等一等", "timer", 0x6A8399,
+                "停一会儿，等网页加载完（或等某个元素出现）", "waitMs", "ready"));
+        CATALOG.add(new Type(T_SELECT, "找列表", "target", 0xFF2D95,
+                "按选择器把页面上的一批元素圈出来（比如所有商品卡片）", "selector", "field", "maxItems"));
+        CATALOG.add(new Type(T_EXTRACT, "抓数据", "layers", 0x9BE22D,
+                "从每个匹配到的元素里取文字 / HTML / 属性，存成一列",
                 "selector", "template", "field", "mode"));
-        CATALOG.add(new Type(T_ATTR, "ATTR", "link", 0x3B82F6,
-                "read an attribute (href/src/data-*) from matches", "selector", "attr", "field"));
-        CATALOG.add(new Type(T_PAGINATE, "PAGINATE", "loop", 0xFFB020,
-                "follow next-page links or url templates", "next", "maxPages", "urlTemplate"));
-        CATALOG.add(new Type(T_DETAIL, "DETAIL", "scope", 0x8B5CF6,
-                "visit each row url and extract nested fields",
+        CATALOG.add(new Type(T_ATTR, "取链接", "link", 0x3B82F6,
+                "只取某个属性，比如链接 href、图片地址 src", "selector", "attr", "field"));
+        CATALOG.add(new Type(T_PAGINATE, "翻页", "loop", 0xFFB020,
+                "自动点“下一页”，或者按页码地址一页页翻下去", "next", "maxPages", "urlTemplate"));
+        CATALOG.add(new Type(T_DETAIL, "进详情页", "scope", 0x8B5CF6,
+                "把每行里的链接挨个打开，进去再抓更细的内容",
                 "column", "selector", "template", "field"));
-        CATALOG.add(new Type(T_SCROLL, "SCROLL", "chevron", 0x2EE6A8,
-                "scroll to trigger lazy content, N passes", "passes", "waitMs"));
-        CATALOG.add(new Type(T_CLICK, "CLICK", "bolt", 0xFF7A1A,
-                "click matches (tabs, load-more, modals)", "selector", "index"));
-        CATALOG.add(new Type(T_INPUT, "INPUT", "cmd", 0x22D3EE,
-                "type text into a field and optionally submit", "selector", "text", "submit"));
-        CATALOG.add(new Type(T_SCRIPT, "JS EVAL", "js", 0xFFD83D,
-                "run javascript in page scope, store the result", "script", "field"));
-        CATALOG.add(new Type(T_COND, "BRANCH", "branch", 0xF472B6,
-                "gate downstream nodes on a condition", "expr", "onFalse"));
+        CATALOG.add(new Type(T_SCROLL, "往下滚", "chevron", 0x2EE6A8,
+                "模拟手指往下滑，把“滑到才加载”的内容逼出来", "passes", "waitMs"));
+        CATALOG.add(new Type(T_CLICK, "点一下", "bolt", 0xFF7A1A,
+                "点页面上的东西：标签页、加载更多、关弹窗", "selector", "index"));
+        CATALOG.add(new Type(T_INPUT, "输入文字", "cmd", 0x22D3EE,
+                "往搜索框里打字，可以顺手回车提交", "selector", "text", "submit"));
+        CATALOG.add(new Type(T_SCRIPT, "跑脚本", "js", 0xFFD83D,
+                "在网页里执行一段 JavaScript，把结果存下来", "script", "field"));
+        CATALOG.add(new Type(T_COND, "条件判断", "branch", 0xF472B6,
+                "满足条件才继续往下走，否则就此打住", "expr", "onFalse"));
     }
 
     public static List<Type> catalog() {

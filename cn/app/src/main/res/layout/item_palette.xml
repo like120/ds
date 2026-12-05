@@ -23,7 +23,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:fontFamily="monospace"
-        android:text="+"
+        android:text="@string/ui_plus"
         android:textColor="@color/text_hi"
         android:textSize="13sp"
         android:textStyle="bold" />
@@ -35,7 +35,7 @@
         android:layout_marginTop="2dp"
         android:fontFamily="monospace"
         android:letterSpacing="0.06"
-        android:text="ACTION"
+        android:text="@string/ui_action"
         android:textColor="@color/text_mid"
         android:textSize="8sp" />
 </LinearLayout>
