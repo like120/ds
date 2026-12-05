@@ -612,7 +612,11 @@ public final class Dom {
                     } else if (ch == ':') {
                         i++;
                         StringBuilder pseudo = new StringBuilder();
-                        while (i < s.length() && Character.isLetter(s.charAt(i))) {
+                        // hyphens are part of every pseudo name we accept (nth-of-type,
+                        // nth-last-of-type, first-child); consuming only letters would leave
+                        // the scanner parked on '-' and loop forever
+                        while (i < s.length() && (Character.isLetterOrDigit(s.charAt(i))
+                                || s.charAt(i) == '-' || s.charAt(i) == '_')) {
                             pseudo.append(s.charAt(i));
                             i++;
                         }

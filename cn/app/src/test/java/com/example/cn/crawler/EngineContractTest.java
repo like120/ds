@@ -89,6 +89,9 @@ public class EngineContractTest {
         // div of body, even though <table>/<ul> follow it
         assertEquals("\"beta\"", doc.findFirst("div.quote:nth-last-of-type(1) span.text").text());
         assertEquals(0, doc.findAll("div.quote:nth-last-of-type(2)").size());
+        // a hyphenated pseudo must be parsed as one token, not silently dropped: if only
+        // letters were consumed, ":nth-of-type(2)" would degrade to every div
+        assertEquals("\"beta\"", doc.findFirst("div.nth-of-type-sanity, .quote:nth-of-type(2) .text").text());
     }
 
     @Test
