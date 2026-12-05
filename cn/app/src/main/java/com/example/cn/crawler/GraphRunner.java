@@ -131,15 +131,11 @@ public final class GraphRunner {
             return;
         }
         ctx.aborted = true;
-        // release a blocked page operation immediately; the node then unwinds and the
-        // session is closed by the run loop
-        if (session != null) {
-            try {
-                session.close();
-            } catch (Throwable ignored) {
-            }
-        }
-        RunLog.warn("engine", "abort requested — finishing current step");
+        // do NOT close the page session here: abort() is called from the UI thread while the
+        // crawl thread is mid-navigation, and a torn-down webview/http client throws out of
+        // the in-flight node. The loop checks the flag between nodes and run() closes the
+        // session exactly once in its finally block.
+        RunLog.warn("engine", "abort requested — stopping after the current step");
         if (sink != null) {
             try {
                 sink.onAbortRequested();

@@ -58,6 +58,13 @@ public final class RunService {
     });
     private final List<Observer> observers = new ArrayList<>();
 
+    /** copy under lock: observers register on the UI thread while the crawl thread notifies */
+    private List<Observer> snapshotObservers() {
+        synchronized (observers) {
+            return new ArrayList<>(observers);
+        }
+    }
+
     private GraphRunner runner;
     private Thread thread;
     private volatile boolean running;
@@ -97,13 +104,23 @@ public final class RunService {
     }
 
     public void observe(Observer o) {
-        if (o != null && !observers.contains(o)) {
-            observers.add(o);
+        if (o == null) {
+            return;
+        }
+        synchronized (observers) {
+            if (!observers.contains(o)) {
+                observers.add(o);
+            }
         }
     }
 
     public void unobserve(Observer o) {
-        observers.remove(o);
+        if (o == null) {
+            return;
+        }
+        synchronized (observers) {
+            observers.remove(o);
+        }
     }
 
     /**
@@ -152,7 +169,7 @@ public final class RunService {
             @Override
             public void onNodeStart(com.example.cn.crawler.GraphNode node, int index, int total) {
                 main.post(() -> {
-                    for (Observer o : new ArrayList<>(observers)) {
+                    for (Observer o : snapshotObservers()) {
                         o.onNode(runner, index, total);
                     }
                 });
@@ -167,7 +184,7 @@ public final class RunService {
                         ? com.example.cn.ui.views.NodeGraphView.ST_ERROR
                         : com.example.cn.ui.views.NodeGraphView.ST_OK;
                 main.post(() -> {
-                    for (Observer o : new ArrayList<>(observers)) {
+                    for (Observer o : snapshotObservers()) {
                         o.onNodeDone(index, -1, status);
                     }
                 });
@@ -176,7 +193,7 @@ public final class RunService {
             @Override
             public void onProgress(int done, int total, String message, int rows, int pages) {
                 main.post(() -> {
-                    for (Observer o : new ArrayList<>(observers)) {
+                    for (Observer o : snapshotObservers()) {
                         o.onProgress(done, total, message, rows, pages);
                     }
                 });
@@ -189,7 +206,7 @@ public final class RunService {
             @Override
             public void onAbortRequested() {
                 main.post(() -> {
-                    for (Observer o : new ArrayList<>(observers)) {
+                    for (Observer o : snapshotObservers()) {
                         o.onAborted();
                     }
                 });
@@ -203,7 +220,7 @@ public final class RunService {
                     App.store().saveRun(record);
                 }
                 main.post(() -> {
-                    for (Observer o : new ArrayList<>(observers)) {
+                    for (Observer o : snapshotObservers()) {
                         o.onFinished(record);
                     }
                 });
@@ -212,7 +229,7 @@ public final class RunService {
 
         runner = new GraphRunner(g, backend, sink, web);
         main.post(() -> {
-            for (Observer o : new ArrayList<>(observers)) {
+            for (Observer o : snapshotObservers()) {
                 o.onStarted(g, runner.record());
             }
         });
